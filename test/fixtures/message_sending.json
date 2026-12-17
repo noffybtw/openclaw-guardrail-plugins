@@ -1,0 +1,16 @@
+{
+  "event": {
+    "to": "telegram:4815162",
+    "content": "The report is ready: see the summary below.",
+    "replyToId": "m-203",
+    "metadata": {}
+  },
+  "ctx": {
+    "channelId": "telegram",
+    "accountId": "default",
+    "conversationId": "4815162",
+    "sessionKey": "agent:{agent}:telegram:direct:4815162",
+    "messageId": "m-204",
+    "senderId": "bot"
+  }
+}

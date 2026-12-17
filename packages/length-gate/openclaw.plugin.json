@@ -1,0 +1,132 @@
+{
+  "id": "length-gate",
+  "name": "Length Gate",
+  "description": "Soft reply-length gate: counts over-long replies, reminds the agent in its next turn, keeps weekly counters. Never cuts a reply.",
+  "version": "1.0.0",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Channel ids to act on (empty = all)"
+      },
+      "agents": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Agent ids to act on (empty = all)"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 5,
+        "description": "Non-empty lines allowed in a normal reply"
+      },
+      "questionLimit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60,
+        "default": 14,
+        "description": "Lines allowed in a batch of questions with options"
+      },
+      "breakdownLimit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 400,
+        "default": 40,
+        "description": "Lines allowed in a reply that starts with an allow marker"
+      },
+      "shortLimit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 3,
+        "description": "Lines allowed when the user asked for a short answer"
+      },
+      "allowMarkers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Reply openings that allow breakdownLimit",
+        "default": [
+          "Breakdown:",
+          "In detail:"
+        ]
+      },
+      "shortPatterns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Regular expressions (case-insensitive) that mark a request for a short answer",
+        "default": [
+          "\\bbriefly\\b",
+          "\\bin short\\b",
+          "\\bshort answer\\b",
+          "\\btl;?dr\\b",
+          "\\bin (?:a few|two|2) words\\b",
+          "\\bkeep it short\\b"
+        ]
+      },
+      "reminderTtlHours": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 168,
+        "default": 24,
+        "description": "A pending reminder older than this is dropped"
+      },
+      "ownerId": {
+        "type": "string",
+        "default": "",
+        "description": "Owner's numeric chat id; a send to a target one or two digits off it is cancelled (empty = off)"
+      },
+      "normalizeDashes": {
+        "type": "boolean",
+        "default": false,
+        "description": "Replace long and medium dashes with a plain hyphen in outbound text"
+      },
+      "skipCronSessions": {
+        "type": "boolean",
+        "default": true,
+        "description": "Do not measure replies of cron sessions"
+      },
+      "statsFile": {
+        "type": "string",
+        "default": "",
+        "description": "Path of a JSON file for the weekly counters (empty = memory only)"
+      },
+      "texts": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Note and reminder texts; {placeholders} are filled in",
+        "properties": {
+          "reminder": {
+            "type": "string"
+          },
+          "shortHint": {
+            "type": "string"
+          },
+          "ownerTypo": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "uiHints": {
+    "ownerId": {
+      "label": "Owner chat id",
+      "help": "Only used for the typo guard"
+    }
+  }
+}

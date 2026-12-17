@@ -1,0 +1,78 @@
+{
+  "id": "leak-gate",
+  "name": "Leak Gate",
+  "description": "Cancels outbound texts that must not reach the chat: silent tokens next to real text, harness notices, raw sub-agent reports, internal paths.",
+  "version": "1.0.0",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Channel ids to act on (empty = all)"
+      },
+      "agents": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Agent ids to act on (empty = all)"
+      },
+      "silentTokens": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Control tokens that mean 'send nothing'",
+        "default": [
+          "NO_REPLY",
+          "ANNOUNCE_SKIP"
+        ]
+      },
+      "artifactPatterns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Regular expressions (case-insensitive) for whole-message runtime notices"
+      },
+      "reportPathPattern": {
+        "type": "string",
+        "description": "Regular expression for a first line that is a report path (empty = off)"
+      },
+      "announceHeaders": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "First-line prefixes of internal task announcements"
+      },
+      "internalPathPrefixes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Path prefixes that must never appear in a chat message",
+        "default": []
+      },
+      "silentTtlMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 120,
+        "default": 10,
+        "description": "How long a raw llm_output text is kept for matching"
+      },
+      "heldDir": {
+        "type": "string",
+        "default": "",
+        "description": "Directory where cancelled texts are written (empty = not written)"
+      }
+    }
+  }
+}

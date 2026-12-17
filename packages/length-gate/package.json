@@ -1,0 +1,25 @@
+{
+  "name": "openclaw-length-gate",
+  "version": "1.0.0",
+  "description": "OpenClaw plugin: soft reply-length gate with a next-turn reminder and weekly counters",
+  "type": "module",
+  "main": "./index.js",
+  "license": "MIT",
+  "author": "Yaroslav Kostyk",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "files": [
+    "index.js",
+    "gate.js",
+    "openclaw.plugin.json"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ]
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.7.35"
+  }
+}

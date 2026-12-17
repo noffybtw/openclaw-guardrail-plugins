@@ -1,0 +1,26 @@
+{
+  "event": {
+    "runId": "3f6c1e2a-9b7d-4c1e-8a5f-2d4b6c8e0a1f",
+    "sessionId": "s-example-01",
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "assistantTexts": [
+      "The report is ready: see the summary below."
+    ],
+    "usage": {
+      "input": 1200,
+      "output": 80,
+      "total": 1280
+    }
+  },
+  "ctx": {
+    "runId": "3f6c1e2a-9b7d-4c1e-8a5f-2d4b6c8e0a1f",
+    "agentId": "main",
+    "sessionKey": "agent:{agent}:telegram:direct:4815162",
+    "sessionId": "s-example-01",
+    "messageProvider": "telegram",
+    "channel": "telegram",
+    "channelId": "telegram",
+    "trigger": "user"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "hook": "before_prompt_build",
+  "origin": "hand-written",
+  "shape": "fields of PluginHookBeforePromptBuildEvent + PluginHookAgentContext in the OpenClaw 2026.7.35 type definitions, plus the context fields the private plugins read at runtime; no captured event was copied",
+  "values": "invented (texts, ids, session key, run id); {agent} in the session key is filled with \"main\" by test/fake-api.mjs",
+  "openclaw": "2026.7.35"
+}

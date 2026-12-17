@@ -1,0 +1,180 @@
+{
+  "id": "link-gate",
+  "name": "Link Gate",
+  "description": "Checks links in outbound agent messages before they are sent; marks dead links, refused private or local links, label/URL domain mismatches and unproven claims. Marks and lets the message through.",
+  "version": "1.0.0",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "channels": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Channel ids to act on (empty = all)"
+      },
+      "agents": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Agent ids to act on (empty = all)"
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 20000,
+        "default": 6000,
+        "description": "Time limit per link, all hops included"
+      },
+      "totalBudgetMs": {
+        "type": "integer",
+        "minimum": 2000,
+        "maximum": 30000,
+        "default": 12000,
+        "description": "Upper bound for checking one message"
+      },
+      "maxUrls": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 8,
+        "description": "Links checked per message"
+      },
+      "maxRedirects": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10,
+        "default": 5,
+        "description": "Redirect hops followed per link (each hop is checked)"
+      },
+      "maxBodyBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 4194304,
+        "default": 262144,
+        "description": "Bytes of a page read to look for dead-page markers"
+      },
+      "cacheMinutes": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "default": 10,
+        "description": "How long a link result is reused"
+      },
+      "summaryWhenOk": {
+        "type": "boolean",
+        "default": false,
+        "description": "Append a one-line summary when every link is alive"
+      },
+      "skipHosts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Hosts (and their subdomains) that are never checked",
+        "default": []
+      },
+      "blockedHostSuffixes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "More host name suffixes to refuse, on top of the built-in local names",
+        "default": []
+      },
+      "userAgent": {
+        "type": "string",
+        "description": "User-Agent header of the check request"
+      },
+      "acceptLanguage": {
+        "type": "string",
+        "description": "Accept-Language header of the check request"
+      },
+      "deadMarkers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Page texts (case-insensitive) that mark a dead page"
+      },
+      "claimRules": {
+        "type": "array",
+        "description": "Unproven-claim rules: pattern (case-insensitive) without need (case-sensitive) -> note with label",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pattern",
+            "need",
+            "label"
+          ],
+          "properties": {
+            "pattern": {
+              "type": "string"
+            },
+            "need": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "texts": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Note and reminder texts; {placeholders} are filled in",
+        "properties": {
+          "header": {
+            "type": "string"
+          },
+          "okSummary": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string"
+          },
+          "bare": {
+            "type": "string"
+          },
+          "http": {
+            "type": "string"
+          },
+          "marker": {
+            "type": "string"
+          },
+          "listing": {
+            "type": "string"
+          },
+          "refused": {
+            "type": "string"
+          },
+          "redirectRefused": {
+            "type": "string"
+          },
+          "tooManyRedirects": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "mismatch": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

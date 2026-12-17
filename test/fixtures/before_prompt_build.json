@@ -1,0 +1,16 @@
+{
+  "event": {
+    "prompt": "What changed in the build since yesterday?",
+    "messages": []
+  },
+  "ctx": {
+    "runId": "3f6c1e2a-9b7d-4c1e-8a5f-2d4b6c8e0a1f",
+    "agentId": "main",
+    "sessionKey": "agent:{agent}:telegram:direct:4815162",
+    "sessionId": "s-example-01",
+    "messageProvider": "telegram",
+    "channel": "telegram",
+    "channelId": "telegram",
+    "trigger": "user"
+  }
+}

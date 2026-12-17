@@ -1,0 +1,13 @@
+{
+  "name": "openclaw-guardrail-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Three outbound guardrails for OpenClaw agents: reply length, link checks with an SSRF guard, internal-text leaks.",
+  "license": "MIT",
+  "author": "Yaroslav Kostyk",
+  "engines": { "node": ">=22.15" },
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "event": {
+    "payload": {
+      "text": "The report is ready: see the summary below."
+    },
+    "kind": "final",
+    "channel": "telegram",
+    "sessionKey": "agent:{agent}:telegram:direct:4815162",
+    "runId": "3f6c1e2a-9b7d-4c1e-8a5f-2d4b6c8e0a1f"
+  },
+  "ctx": {
+    "channelId": "telegram",
+    "accountId": "default",
+    "conversationId": "4815162",
+    "sessionKey": "agent:{agent}:telegram:direct:4815162",
+    "messageId": "m-204",
+    "senderId": "bot"
+  }
+}
