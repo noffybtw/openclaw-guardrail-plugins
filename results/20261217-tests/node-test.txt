@@ -2,922 +2,1084 @@ TAP version 13
 # Subtest: fake api records registrations with their options
 ok 1 - fake api records registrations with their options
   ---
-  duration_ms: 3.98907
+  duration_ms: 4.809704
   type: 'test'
   ...
-# Subtest: fake send pipeline: priority order, rewrite carried on, cancel terminal
-ok 2 - fake send pipeline: priority order, rewrite carried on, cancel terminal
+# Subtest: fake send pipeline: priority order, every message_sending handler sees the original, last content wins, cancel terminal
+ok 2 - fake send pipeline: priority order, every message_sending handler sees the original, last content wins, cancel terminal
   ---
-  duration_ms: 2.364343
+  duration_ms: 4.49422
+  type: 'test'
+  ...
+# Subtest: fake send pipeline: reply_payload_sending hands each handler the latest payload
+ok 3 - fake send pipeline: reply_payload_sending hands each handler the latest payload
+  ---
+  duration_ms: 0.601477
   type: 'test'
   ...
 # Subtest: every fixture has a .meta.json that says the values are invented
-ok 3 - every fixture has a .meta.json that says the values are invented
+ok 4 - every fixture has a .meta.json that says the values are invented
   ---
-  duration_ms: 1.517564
+  duration_ms: 2.513636
   type: 'test'
   ...
 # Subtest: silentMix: status, then NO_REPLY
-ok 4 - silentMix: status, then NO_REPLY
+ok 5 - silentMix: status, then NO_REPLY
   ---
-  duration_ms: 3.052188
+  duration_ms: 4.342359
   type: 'test'
   ...
 # Subtest: silentMix: NO_REPLY first
-ok 5 - silentMix: NO_REPLY first
+ok 6 - silentMix: NO_REPLY first
   ---
-  duration_ms: 0.612453
+  duration_ms: 0.64785
   type: 'test'
   ...
 # Subtest: silentMix: NO_REPLY in the middle, indented
-ok 6 - silentMix: NO_REPLY in the middle, indented
+ok 7 - silentMix: NO_REPLY in the middle, indented
   ---
-  duration_ms: 0.328278
+  duration_ms: 0.238519
   type: 'test'
   ...
 # Subtest: silentMix: bold token
-ok 7 - silentMix: bold token
+ok 8 - silentMix: bold token
   ---
-  duration_ms: 0.228145
+  duration_ms: 0.289643
   type: 'test'
   ...
 # Subtest: silentMix: ANNOUNCE_SKIP
-ok 8 - silentMix: ANNOUNCE_SKIP
+ok 9 - silentMix: ANNOUNCE_SKIP
   ---
-  duration_ms: 0.348808
+  duration_ms: 0.548632
   type: 'test'
   ...
 # Subtest: silentMix: CRLF line ends
-ok 9 - silentMix: CRLF line ends
+ok 10 - silentMix: CRLF line ends
   ---
-  duration_ms: 0.219365
+  duration_ms: 0.181794
   type: 'test'
   ...
 # Subtest: silentMix: lower case
-ok 10 - silentMix: lower case
+ok 11 - silentMix: lower case
   ---
-  duration_ms: 0.334218
+  duration_ms: 0.166673
   type: 'test'
   ...
 # Subtest: silentMix: after a closed code block
-ok 11 - silentMix: after a closed code block
+ok 12 - silentMix: after a closed code block
   ---
-  duration_ms: 0.191594
+  duration_ms: 0.354458
+  type: 'test'
+  ...
+# Subtest: silentMix: after a fence that is never closed
+ok 13 - silentMix: after a fence that is never closed
+  ---
+  duration_ms: 0.51804
+  type: 'test'
+  ...
+# Subtest: silentMix: after a one-line ```x``` fence
+ok 14 - silentMix: after a one-line ```x``` fence
+  ---
+  duration_ms: 0.730527
+  type: 'test'
+  ...
+# Subtest: silentMix: one-line ```x``` fence before a real block
+ok 15 - silentMix: one-line ```x``` fence before a real block
+  ---
+  duration_ms: 0.247719
   type: 'test'
   ...
 # Subtest: silentMix: token only
-ok 12 - silentMix: token only
+ok 16 - silentMix: token only
   ---
-  duration_ms: 0.633683
+  duration_ms: 0.106788
   type: 'test'
   ...
 # Subtest: silentMix: token named in a sentence
-ok 13 - silentMix: token named in a sentence
+ok 17 - silentMix: token named in a sentence
   ---
-  duration_ms: 3.54913
+  duration_ms: 0.078665
   type: 'test'
   ...
 # Subtest: silentMix: token in backticks
-ok 14 - silentMix: token in backticks
+ok 18 - silentMix: token in backticks
   ---
-  duration_ms: 0.330238
+  duration_ms: 0.074016
   type: 'test'
   ...
 # Subtest: silentMix: token inside a ``` block
-ok 15 - silentMix: token inside a ``` block
+ok 19 - silentMix: token inside a ``` block
   ---
-  duration_ms: 0.130513
+  duration_ms: 0.077856
   type: 'test'
   ...
 # Subtest: silentMix: token inside a ~~~ block with ``` in it
-ok 16 - silentMix: token inside a ~~~ block with ``` in it
+ok 20 - silentMix: token inside a ~~~ block with ``` in it
   ---
-  duration_ms: 0.140714
+  duration_ms: 0.084597
   type: 'test'
   ...
 # Subtest: silentMix: token glued to text
-ok 17 - silentMix: token glued to text
+ok 21 - silentMix: token glued to text
   ---
-  duration_ms: 0.103352
+  duration_ms: 0.072556
   type: 'test'
   ...
 # Subtest: bad sample: a reply that mixes a NO_REPLY line with real text is cancelled, not sent as is
-ok 18 - bad sample: a reply that mixes a NO_REPLY line with real text is cancelled, not sent as is
+ok 22 - bad sample: a reply that mixes a NO_REPLY line with real text is cancelled, not sent as is
   ---
-  duration_ms: 7.442766
+  duration_ms: 14.277511
   type: 'test'
   ...
 # Subtest: the mix is cancelled for every agent by default, not only for a listed one
-ok 19 - the mix is cancelled for every agent by default, not only for a listed one
+ok 23 - the mix is cancelled for every agent by default, not only for a listed one
   ---
-  duration_ms: 1.072234
+  duration_ms: 1.513058
   type: 'test'
   ...
 # Subtest: llm_output records the raw text; the gateway-stripped rest is cancelled in its session only
-ok 20 - llm_output records the raw text; the gateway-stripped rest is cancelled in its session only
+ok 24 - llm_output records the raw text; the gateway-stripped rest is cancelled in its session only
   ---
-  duration_ms: 2.081167
+  duration_ms: 2.796758
   type: 'test'
   ...
 # Subtest: a clean next final of the same session drops the record, so the same words pass
-ok 21 - a clean next final of the same session drops the record, so the same words pass
+ok 25 - a clean next final of the same session drops the record, so the same words pass
   ---
-  duration_ms: 1.517103
+  duration_ms: 2.484694
   type: 'test'
   ...
 # Subtest: a record older than silentTtlMinutes no longer holds (injected clock)
-ok 22 - a record older than silentTtlMinutes no longer holds (injected clock)
+ok 26 - a record older than silentTtlMinutes no longer holds (injected clock)
   ---
-  duration_ms: 0.920411
+  duration_ms: 3.340871
   type: 'test'
   ...
 # Subtest: silentMatch: same text after stripping, whitespace differences, chunks of 40+ characters
-ok 23 - silentMatch: same text after stripping, whitespace differences, chunks of 40+ characters
+ok 27 - silentMatch: same text after stripping, whitespace differences, chunks of 40+ characters
   ---
-  duration_ms: 0.347038
+  duration_ms: 2.021048
   type: 'test'
   ...
 # Subtest: artifacts: token-only texts and runtime notices; a sentence that mentions them is not one
-ok 24 - artifacts: token-only texts and runtime notices; a sentence that mentions them is not one
+ok 28 - artifacts: token-only texts and runtime notices; a sentence that mentions them is not one
   ---
-  duration_ms: 0.790517
+  duration_ms: 0.789571
   type: 'test'
   ...
 # Subtest: artifact caption on a media payload: the media goes, the caption does not
-ok 25 - artifact caption on a media payload: the media goes, the caption does not
+ok 29 - artifact caption on a media payload: the media goes, the caption does not
   ---
-  duration_ms: 0.727547
+  duration_ms: 0.983967
   type: 'test'
   ...
 # Subtest: reportLeak: report path on the first line
-ok 26 - reportLeak: report path on the first line
+ok 30 - reportLeak: report path on the first line
   ---
-  duration_ms: 0.182494
+  duration_ms: 0.202526
   type: 'test'
   ...
 # Subtest: reportLeak: report path in backticks
-ok 27 - reportLeak: report path in backticks
+ok 31 - reportLeak: report path in backticks
   ---
-  duration_ms: 0.103572
+  duration_ms: 0.122329
   type: 'test'
   ...
 # Subtest: reportLeak: announce header
-ok 28 - reportLeak: announce header
+ok 32 - reportLeak: announce header
   ---
-  duration_ms: 0.104632
+  duration_ms: 0.113529
   type: 'test'
   ...
 # Subtest: reportLeak: second announce header
-ok 29 - reportLeak: second announce header
+ok 33 - reportLeak: second announce header
   ---
-  duration_ms: 0.142933
+  duration_ms: 0.109978
   type: 'test'
   ...
 # Subtest: reportLeak: path inside a sentence
-ok 30 - reportLeak: path inside a sentence
+ok 34 - reportLeak: path inside a sentence
   ---
-  duration_ms: 0.122773
+  duration_ms: 0.111408
   type: 'test'
   ...
 # Subtest: reportLeak: path on line two
-ok 31 - reportLeak: path on line two
+ok 35 - reportLeak: path on line two
   ---
-  duration_ms: 0.114133
+  duration_ms: 0.279902
   type: 'test'
   ...
 # Subtest: reportLeak: not a Markdown file
-ok 32 - reportLeak: not a Markdown file
+ok 36 - reportLeak: not a Markdown file
   ---
-  duration_ms: 0.115222
+  duration_ms: 0.189743
   type: 'test'
   ...
 # Subtest: internal path prefixes from config cancel a text anywhere; none by default
-ok 33 - internal path prefixes from config cancel a text anywhere; none by default
+ok 37 - internal path prefixes from config cancel a text anywhere; none by default
   ---
-  duration_ms: 0.567763
+  duration_ms: 0.344536
   type: 'test'
   ...
 # Subtest: cancelled texts go to heldDir when it is set, and the log never holds the text
-ok 34 - cancelled texts go to heldDir when it is set, and the log never holds the text
+ok 38 - cancelled texts go to heldDir when it is set, and the log never holds the text
   ---
-  duration_ms: 2.590428
+  duration_ms: 8.196077
   type: 'test'
   ...
 # Subtest: without heldDir nothing is written: no held copy, no write warning
-ok 35 - without heldDir nothing is written: no held copy, no write warning
+ok 39 - without heldDir nothing is written: no held copy, no write warning
   ---
-  duration_ms: 0.864669
+  duration_ms: 1.197714
+  type: 'test'
+  ...
+# Subtest: a runtime notice alone is cancelled; one line is dropped without a held copy
+ok 40 - a runtime notice alone is cancelled; one line is dropped without a held copy
+  ---
+  duration_ms: 3.272135
+  type: 'test'
+  ...
+# Subtest: a notice line followed by a real answer is not an artifact: the answer is sent
+ok 41 - a notice line followed by a real answer is not an artifact: the answer is sent
+  ---
+  duration_ms: 3.114083
+  type: 'test'
+  ...
+# Subtest: a notice line, a real caption and media: the caption is kept
+ok 42 - a notice line, a real caption and media: the caption is kept
+  ---
+  duration_ms: 6.530368
+  type: 'test'
+  ...
+# Subtest: every cancelled text of more than one non-empty line is held, artifacts included
+ok 43 - every cancelled text of more than one non-empty line is held, artifacts included
+  ---
+  duration_ms: 6.820811
+  type: 'test'
+  ...
+# Subtest: the held copy of a cancelled message keeps its media URLs (both send hooks)
+ok 44 - the held copy of a cancelled message keeps its media URLs (both send hooks)
+  ---
+  duration_ms: 3.406275
+  type: 'test'
+  ...
+# Subtest: a record of one run does not cancel the same sentence streamed by the next run
+ok 45 - a record of one run does not cancel the same sentence streamed by the next run
+  ---
+  duration_ms: 1.483005
+  type: 'test'
+  ...
+# Subtest: artifact patterns from config: an empty one or one that does not compile is skipped with one warning each
+ok 46 - artifact patterns from config: an empty one or one that does not compile is skipped with one warning each
+  ---
+  duration_ms: 1.079365
+  type: 'test'
+  ...
+# Subtest: heldDir under /proc or relative: one warning at register time, held copies off, the hook still decides
+ok 47 - heldDir under /proc or relative: one warning at register time, held copies off, the hook still decides
+  ---
+  duration_ms: 1.841934
   type: 'test'
   ...
 # Subtest: plain replies pass both send hooks untouched
-ok 36 - plain replies pass both send hooks untouched
+ok 48 - plain replies pass both send hooks untouched
   ---
-  duration_ms: 2.944466
+  duration_ms: 0.750628
   type: 'test'
   ...
 # Subtest: agents filter: a listed agent list leaves the others alone
-ok 37 - agents filter: a listed agent list leaves the others alone
+ok 49 - agents filter: a listed agent list leaves the others alone
   ---
-  duration_ms: 6.450644
+  duration_ms: 1.077164
   type: 'test'
   ...
 # Subtest: registrations: llm_output plus both send hooks at the highest priority of the three plugins
-ok 38 - registrations: llm_output plus both send hooks at the highest priority of the three plugins
+ok 50 - registrations: llm_output plus both send hooks at the highest priority of the three plugins
   ---
-  duration_ms: 0.950291
+  duration_ms: 0.515341
   type: 'test'
   ...
 # Subtest: bad sample: a 41-line reply without the allow marker is counted as over the limit
-ok 39 - bad sample: a 41-line reply without the allow marker is counted as over the limit
+ok 51 - bad sample: a 41-line reply without the allow marker is counted as over the limit
   ---
-  duration_ms: 4.437839
+  duration_ms: 6.746436
   type: 'test'
   ...
 # Subtest: the allow marker raises the cap to breakdownLimit, and 41 lines are over it too
-ok 40 - the allow marker raises the cap to breakdownLimit, and 41 lines are over it too
+ok 52 - the allow marker raises the cap to breakdownLimit, and 41 lines are over it too
   ---
-  duration_ms: 1.727989
+  duration_ms: 1.979964
   type: 'test'
   ...
 # Subtest: the allow marker counts only at the start of the reply
-ok 41 - the allow marker counts only at the start of the reply
+ok 53 - the allow marker counts only at the start of the reply
   ---
-  duration_ms: 0.280357
+  duration_ms: 0.480036
   type: 'test'
   ...
 # Subtest: classify: one word
-ok 42 - classify: one word
+ok 54 - classify: one word
   ---
-  duration_ms: 0.260526
+  duration_ms: 0.279991
   type: 'test'
   ...
 # Subtest: classify: blank lines do not count
-ok 43 - classify: blank lines do not count
+ok 55 - classify: blank lines do not count
   ---
-  duration_ms: 1.354711
+  duration_ms: 2.079742
   type: 'test'
   ...
 # Subtest: classify: six lines
-ok 44 - classify: six lines
+ok 56 - classify: six lines
   ---
-  duration_ms: 0.401608
+  duration_ms: 0.407502
   type: 'test'
   ...
 # Subtest: classify: five lines
-ok 45 - classify: five lines
+ok 57 - classify: five lines
   ---
-  duration_ms: 0.378888
+  duration_ms: 1.271519
   type: 'test'
   ...
 # Subtest: classify: code block lines do not count
-ok 46 - classify: code block lines do not count
+ok 58 - classify: code block lines do not count
   ---
-  duration_ms: 0.223025
+  duration_ms: 0.599707
   type: 'test'
   ...
 # Subtest: classify: question batch up to 14 lines
-ok 47 - classify: question batch up to 14 lines
+ok 59 - classify: question batch up to 14 lines
   ---
-  duration_ms: 0.738486
+  duration_ms: 0.923182
   type: 'test'
   ...
 # Subtest: classify: command output is never over
-ok 48 - classify: command output is never over
+ok 60 - classify: command output is never over
   ---
-  duration_ms: 0.710555
+  duration_ms: 5.276631
   type: 'test'
   ...
 # Subtest: countLines ignores empty lines and fenced code
-ok 49 - countLines ignores empty lines and fenced code
+ok 61 - countLines ignores empty lines and fenced code
   ---
-  duration_ms: 0.45305
+  duration_ms: 0.454076
   type: 'test'
   ...
 # Subtest: short-answer requests: English defaults, configurable patterns
-ok 50 - short-answer requests: English defaults, configurable patterns
+ok 62 - short-answer requests: English defaults, configurable patterns
   ---
-  duration_ms: 5.066153
+  duration_ms: 1.942191
   type: 'test'
   ...
 # Subtest: applyExpect: a short request caps the reply at shortLimit for an hour, not for breakdowns
-ok 51 - applyExpect: a short request caps the reply at shortLimit for an hour, not for breakdowns
+ok 63 - applyExpect: a short request caps the reply at shortLimit for an hour, not for breakdowns
   ---
-  duration_ms: 0.569993
+  duration_ms: 1.131498
   type: 'test'
   ...
 # Subtest: owner id typo guard: one or two digits off is a typo; off by default
-ok 52 - owner id typo guard: one or two digits off is a typo; off by default
+ok 64 - owner id typo guard: one or two digits off is a typo; off by default
   ---
-  duration_ms: 0.568693
+  duration_ms: 2.868373
+  type: 'test'
+  ...
+# Subtest: owner id typo guard: two digits off is still a typo, three digits off is another id
+ok 65 - owner id typo guard: two digits off is still a typo, three digits off is another id
+  ---
+  duration_ms: 13.729288
   type: 'test'
   ...
 # Subtest: dash replacement and ISO week labels
-ok 53 - dash replacement and ISO week labels
+ok 66 - dash replacement and ISO week labels
   ---
-  duration_ms: 0.464351
+  duration_ms: 0.606788
   type: 'test'
   ...
 # Subtest: hook: an over-long reply leaves a one-shot reminder for the next turn of that agent
-ok 54 - hook: an over-long reply leaves a one-shot reminder for the next turn of that agent
+ok 67 - hook: an over-long reply leaves a one-shot reminder for the next turn of that agent
   ---
-  duration_ms: 11.818015
+  duration_ms: 3.269943
   type: 'test'
   ...
 # Subtest: hook: a reminder older than reminderTtlHours is dropped (injected clock)
-ok 55 - hook: a reminder older than reminderTtlHours is dropped (injected clock)
+ok 68 - hook: a reminder older than reminderTtlHours is dropped (injected clock)
   ---
-  duration_ms: 1.009892
+  duration_ms: 2.218123
   type: 'test'
   ...
 # Subtest: hook: a short request adds the hint and the next reply is measured against shortLimit
-ok 56 - hook: a short request adds the hint and the next reply is measured against shortLimit
+ok 69 - hook: a short request adds the hint and the next reply is measured against shortLimit
   ---
-  duration_ms: 1.420792
+  duration_ms: 5.937671
   type: 'test'
   ...
 # Subtest: hook: the same final reply through both send hooks is counted once
-ok 57 - hook: the same final reply through both send hooks is counted once
+ok 70 - hook: the same final reply through both send hooks is counted once
   ---
-  duration_ms: 0.811617
+  duration_ms: 2.905816
   type: 'test'
   ...
 # Subtest: hook: only final payloads count; cron sessions and other agents are skipped
-ok 58 - hook: only final payloads count; cron sessions and other agents are skipped
+ok 71 - hook: only final payloads count; cron sessions and other agents are skipped
   ---
-  duration_ms: 1.139496
+  duration_ms: 2.901906
   type: 'test'
   ...
 # Subtest: hook: a send to a near-miss of ownerId is cancelled; the owner id itself passes
-ok 59 - hook: a send to a near-miss of ownerId is cancelled; the owner id itself passes
+ok 72 - hook: a send to a near-miss of ownerId is cancelled; the owner id itself passes
   ---
-  duration_ms: 1.711118
+  duration_ms: 1.91541
   type: 'test'
   ...
 # Subtest: hook: dashes are replaced only with normalizeDashes
-ok 60 - hook: dashes are replaced only with normalizeDashes
+ok 73 - hook: dashes are replaced only with normalizeDashes
   ---
-  duration_ms: 2.586288
+  duration_ms: 2.774096
   type: 'test'
   ...
 # Subtest: hook: weekly counters are written to statsFile when it is set
-ok 61 - hook: weekly counters are written to statsFile when it is set
+ok 74 - hook: weekly counters are written to statsFile when it is set
   ---
-  duration_ms: 2.502826
+  duration_ms: 5.566693
   type: 'test'
   ...
 # Subtest: extracts scheme links, bare domains and links on words; skips e-mail domains and file names
-ok 62 - extracts scheme links, bare domains and links on words; skips e-mail domains and file names
+ok 75 - extracts scheme links, bare domains and links on words; skips e-mail domains and file names
   ---
-  duration_ms: 5.36689
+  duration_ms: 5.867386
   type: 'test'
   ...
 # Subtest: parentheses: a Wikipedia-style URL keeps its pair, a wrapping parenthesis is dropped
-ok 63 - parentheses: a Wikipedia-style URL keeps its pair, a wrapping parenthesis is dropped
+ok 76 - parentheses: a Wikipedia-style URL keeps its pair, a wrapping parenthesis is dropped
   ---
-  duration_ms: 1.204037
+  duration_ms: 1.002969
   type: 'test'
   ...
 # Subtest: an IPv6 link in brackets is extracted whole, so the guard sees it
-ok 64 - an IPv6 link in brackets is extracted whole, so the guard sees it
+ok 77 - an IPv6 link in brackets is extracted whole, so the guard sees it
   ---
-  duration_ms: 0.378678
+  duration_ms: 0.420282
   type: 'test'
   ...
 # Subtest: maxUrls, duplicates and skipHosts
-ok 65 - maxUrls, duplicates and skipHosts
+ok 78 - maxUrls, duplicates and skipHosts
   ---
-  duration_ms: 0.687035
+  duration_ms: 0.816964
   type: 'test'
   ...
 # Subtest: bad sample: a Markdown label that names one domain while the URL goes to another is flagged
-ok 66 - bad sample: a Markdown label that names one domain while the URL goes to another is flagged
+ok 79 - bad sample: a Markdown label that names one domain while the URL goes to another is flagged
   ---
-  duration_ms: 5.580375
+  duration_ms: 6.223184
   type: 'test'
   ...
 # Subtest: label/URL mismatch rules: subdomains and www match, plain words and file names are not domains
-ok 67 - label/URL mismatch rules: subdomains and www match, plain words and file names are not domains
+ok 80 - label/URL mismatch rules: subdomains and www match, plain words and file names are not domains
   ---
-  duration_ms: 1.277068
+  duration_ms: 1.468304
   type: 'test'
   ...
 # Subtest: an <a href> label is checked the same way
-ok 68 - an <a href> label is checked the same way
+ok 81 - an <a href> label is checked the same way
   ---
-  duration_ms: 1.530965
+  duration_ms: 1.778149
   type: 'test'
   ...
 # Subtest: dead pages: HTTP status, a dead-page marker, a jump to a listing page
-ok 69 - dead pages: HTTP status, a dead-page marker, a jump to a listing page
+ok 82 - dead pages: HTTP status, a dead-page marker, a jump to a listing page
   ---
-  duration_ms: 2.465345
+  duration_ms: 3.134143
   type: 'test'
   ...
 # Subtest: a bare domain is checked with https and the note says it was given without a scheme
-ok 70 - a bare domain is checked with https and the note says it was given without a scheme
+ok 83 - a bare domain is checked with https and the note says it was given without a scheme
   ---
-  duration_ms: 1.319499
+  duration_ms: 1.449633
   type: 'test'
   ...
 # Subtest: all links alive: unchanged, or one summary line when summaryWhenOk
-ok 71 - all links alive: unchanged, or one summary line when summaryWhenOk
+ok 84 - all links alive: unchanged, or one summary line when summaryWhenOk
   ---
-  duration_ms: 2.439345
+  duration_ms: 2.511515
   type: 'test'
   ...
 # Subtest: note texts come from config
-ok 72 - note texts come from config
+ok 85 - note texts come from config
   ---
-  duration_ms: 1.191068
+  duration_ms: 1.386048
   type: 'test'
   ...
 # Subtest: unproven claims: a scheduled job without its id, a check without an OK line
-ok 73 - unproven claims: a scheduled job without its id, a check without an OK line
+ok 86 - unproven claims: a scheduled job without its id, a check without an OK line
   ---
-  duration_ms: 0.949341
+  duration_ms: 0.795802
   type: 'test'
   ...
 # Subtest: timeout: a request that never answers ends as 'did not answer in time' when the injected timer fires
-ok 74 - timeout: a request that never answers ends as 'did not answer in time' when the injected timer fires
+ok 87 - timeout: a request that never answers ends as 'did not answer in time' when the injected timer fires
   ---
-  duration_ms: 29.871029
+  duration_ms: 45.264224
   type: 'test'
   ...
 # Subtest: cache: a result is reused within cacheMinutes and fetched again after (injected clock)
-ok 75 - cache: a result is reused within cacheMinutes and fetched again after (injected clock)
+ok 88 - cache: a result is reused within cacheMinutes and fetched again after (injected clock)
   ---
-  duration_ms: 1.114864
+  duration_ms: 0.987806
   type: 'test'
   ...
 # Subtest: the request gets the body cap and the configured headers
-ok 76 - the request gets the body cap and the configured headers
+ok 89 - the request gets the body cap and the configured headers
   ---
-  duration_ms: 0.710606
+  duration_ms: 0.831195
   type: 'test'
   ...
 # Subtest: default transport: reads at most maxBytes, then stops the stream
-ok 77 - default transport: reads at most maxBytes, then stops the stream
+ok 90 - default transport: reads at most maxBytes, then stops the stream
   ---
-  duration_ms: 1.425162
+  duration_ms: 1.395539
+  type: 'test'
+  ...
+# Subtest: default transport: many chunks smaller than maxBytes are capped on their sum, then the stream stops
+ok 91 - default transport: many chunks smaller than maxBytes are capped on their sum, then the stream stops
+  ---
+  duration_ms: 8.2217
+  type: 'test'
+  ...
+# Subtest: default transport: two requests to one host name with different pins reach two addresses, no pooled socket is reused
+ok 92 - default transport: two requests to one host name with different pins reach two addresses, no pooled socket is reused
+  ---
+  duration_ms: 98.619286
+  type: 'test'
+  ...
+# Subtest: default transport: a request with an already aborted signal is rejected before it connects
+ok 93 - default transport: a request with an already aborted signal is rejected before it connects
+  ---
+  duration_ms: 3.008674
   type: 'test'
   ...
 # Subtest: default transport: connects to the pinned address and does not follow a redirect itself
-ok 78 - default transport: connects to the pinned address and does not follow a redirect itself
+ok 94 - default transport: connects to the pinned address and does not follow a redirect itself
   ---
-  duration_ms: 0.979432
+  duration_ms: 3.252423
   type: 'test'
   ...
 # Subtest: pinnedLookup answers both callback shapes with the checked address
-ok 79 - pinnedLookup answers both callback shapes with the checked address
+ok 95 - pinnedLookup answers both callback shapes with the checked address
   ---
-  duration_ms: 0.305517
+  duration_ms: 0.483937
+  type: 'test'
+  ...
+# Subtest: an empty dead marker from config is skipped with one warning; it does not mark every page dead
+ok 96 - an empty dead marker from config is skipped with one warning; it does not mark every page dead
+  ---
+  duration_ms: 13.722148
   type: 'test'
   ...
 # Subtest: config: out-of-range numbers fall back to the defaults
-ok 80 - config: out-of-range numbers fall back to the defaults
+ok 97 - config: out-of-range numbers fall back to the defaults
   ---
-  duration_ms: 0.230935
+  duration_ms: 0.359068
   type: 'test'
   ...
 # Subtest: hook: message_sending gets the notes appended; channel and agent filters apply
-ok 81 - hook: message_sending gets the notes appended; channel and agent filters apply
+ok 98 - hook: message_sending gets the notes appended; channel and agent filters apply
   ---
-  duration_ms: 10.504135
+  duration_ms: 3.035797
   type: 'test'
   ...
 # Subtest: hook: a link to a private address is never requested and the message is marked
-ok 82 - hook: a link to a private address is never requested and the message is marked
+ok 99 - hook: a link to a private address is never requested and the message is marked
   ---
-  duration_ms: 1.390382
+  duration_ms: 2.17796
   type: 'test'
   ...
 # Subtest: hook: the per-hook config copy (event.context.pluginConfig) wins over api.pluginConfig
-ok 83 - hook: the per-hook config copy (event.context.pluginConfig) wins over api.pluginConfig
+ok 100 - hook: the per-hook config copy (event.context.pluginConfig) wins over api.pluginConfig
   ---
-  duration_ms: 1.35621
+  duration_ms: 1.317273
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv4 loopback
-ok 84 - refused before any lookup or request: IPv4 loopback
+ok 101 - refused before any lookup or request: IPv4 loopback
   ---
-  duration_ms: 9.023022
+  duration_ms: 13.719647
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv4 private 10/8
-ok 85 - refused before any lookup or request: IPv4 private 10/8
+ok 102 - refused before any lookup or request: IPv4 private 10/8
   ---
-  duration_ms: 0.993443
+  duration_ms: 0.809733
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv4 private 172.16/12
-ok 86 - refused before any lookup or request: IPv4 private 172.16/12
+ok 103 - refused before any lookup or request: IPv4 private 172.16/12
   ---
-  duration_ms: 0.406589
+  duration_ms: 0.346088
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv4 private 192.168/16
-ok 87 - refused before any lookup or request: IPv4 private 192.168/16
+ok 104 - refused before any lookup or request: IPv4 private 192.168/16
   ---
-  duration_ms: 0.370238
+  duration_ms: 0.471167
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: cloud metadata
-ok 88 - refused before any lookup or request: cloud metadata
+ok 105 - refused before any lookup or request: cloud metadata
   ---
-  duration_ms: 0.541611
+  duration_ms: 0.562754
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: CGNAT
-ok 89 - refused before any lookup or request: CGNAT
+ok 106 - refused before any lookup or request: CGNAT
   ---
-  duration_ms: 0.366779
+  duration_ms: 0.664562
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: CGNAT metadata of another cloud
-ok 90 - refused before any lookup or request: CGNAT metadata of another cloud
+ok 107 - refused before any lookup or request: CGNAT metadata of another cloud
   ---
-  duration_ms: 0.410509
+  duration_ms: 0.529702
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: this-network
-ok 91 - refused before any lookup or request: this-network
+ok 108 - refused before any lookup or request: this-network
   ---
-  duration_ms: 0.367388
+  duration_ms: 0.256381
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: multicast
-ok 92 - refused before any lookup or request: multicast
+ok 109 - refused before any lookup or request: multicast
   ---
-  duration_ms: 1.159456
+  duration_ms: 0.862558
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: broadcast
-ok 93 - refused before any lookup or request: broadcast
+ok 110 - refused before any lookup or request: broadcast
   ---
-  duration_ms: 0.995323
+  duration_ms: 0.968855
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: decimal loopback
-ok 94 - refused before any lookup or request: decimal loopback
+ok 111 - refused before any lookup or request: decimal loopback
   ---
-  duration_ms: 0.415099
+  duration_ms: 0.535702
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: decimal private
-ok 95 - refused before any lookup or request: decimal private
+ok 112 - refused before any lookup or request: decimal private
   ---
-  duration_ms: 0.263626
+  duration_ms: 0.285623
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: hex loopback
-ok 96 - refused before any lookup or request: hex loopback
+ok 113 - refused before any lookup or request: hex loopback
   ---
-  duration_ms: 0.211735
+  duration_ms: 0.281182
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: dotted hex loopback
-ok 97 - refused before any lookup or request: dotted hex loopback
+ok 114 - refused before any lookup or request: dotted hex loopback
   ---
-  duration_ms: 0.193935
+  duration_ms: 1.516088
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: octal loopback
-ok 98 - refused before any lookup or request: octal loopback
+ok 115 - refused before any lookup or request: octal loopback
   ---
-  duration_ms: 0.263945
+  duration_ms: 0.298373
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: octal metadata
-ok 99 - refused before any lookup or request: octal metadata
+ok 116 - refused before any lookup or request: octal metadata
   ---
-  duration_ms: 0.253456
+  duration_ms: 0.25367
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: short-form loopback
-ok 100 - refused before any lookup or request: short-form loopback
+ok 117 - refused before any lookup or request: short-form loopback
   ---
-  duration_ms: 0.228605
+  duration_ms: 0.260231
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv6 loopback
-ok 101 - refused before any lookup or request: IPv6 loopback
+ok 118 - refused before any lookup or request: IPv6 loopback
   ---
-  duration_ms: 0.88486
+  duration_ms: 1.118988
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv6 unspecified
-ok 102 - refused before any lookup or request: IPv6 unspecified
+ok 119 - refused before any lookup or request: IPv6 unspecified
   ---
-  duration_ms: 0.272256
+  duration_ms: 0.323194
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv4-mapped loopback (hex)
-ok 103 - refused before any lookup or request: IPv4-mapped loopback (hex)
+ok 120 - refused before any lookup or request: IPv4-mapped loopback (hex)
   ---
-  duration_ms: 0.341538
+  duration_ms: 2.116166
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv4-mapped private (dotted)
-ok 104 - refused before any lookup or request: IPv4-mapped private (dotted)
+ok 121 - refused before any lookup or request: IPv4-mapped private (dotted)
   ---
-  duration_ms: 0.353018
+  duration_ms: 0.577434
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv4-mapped metadata
-ok 105 - refused before any lookup or request: IPv4-mapped metadata
+ok 122 - refused before any lookup or request: IPv4-mapped metadata
   ---
-  duration_ms: 0.227504
+  duration_ms: 0.284172
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv6 link-local
-ok 106 - refused before any lookup or request: IPv6 link-local
+ok 123 - refused before any lookup or request: IPv6 link-local
   ---
-  duration_ms: 2.464576
+  duration_ms: 0.38976
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv6 unique local
-ok 107 - refused before any lookup or request: IPv6 unique local
+ok 124 - refused before any lookup or request: IPv6 unique local
   ---
-  duration_ms: 0.366227
+  duration_ms: 0.293183
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv6 metadata (unique local)
-ok 108 - refused before any lookup or request: IPv6 metadata (unique local)
+ok 125 - refused before any lookup or request: IPv6 metadata (unique local)
   ---
-  duration_ms: 0.324497
+  duration_ms: 2.554808
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv6 multicast
-ok 109 - refused before any lookup or request: IPv6 multicast
+ok 126 - refused before any lookup or request: IPv6 multicast
   ---
-  duration_ms: 0.689026
+  duration_ms: 0.815634
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: NAT64 private
-ok 110 - refused before any lookup or request: NAT64 private
+ok 127 - refused before any lookup or request: NAT64 private
   ---
-  duration_ms: 0.309677
+  duration_ms: 0.364278
+  type: 'test'
+  ...
+# Subtest: refused before any lookup or request: local-use NAT64 carrying a private IPv4 (outside 2000::/3)
+ok 128 - refused before any lookup or request: local-use NAT64 carrying a private IPv4 (outside 2000::/3)
+  ---
+  duration_ms: 0.270721
+  type: 'test'
+  ...
+# Subtest: refused before any lookup or request: IPv4-translated loopback (outside 2000::/3)
+ok 129 - refused before any lookup or request: IPv4-translated loopback (outside 2000::/3)
+  ---
+  duration_ms: 0.517391
+  type: 'test'
+  ...
+# Subtest: refused before any lookup or request: IPv6 discard-only prefix (outside 2000::/3)
+ok 130 - refused before any lookup or request: IPv6 discard-only prefix (outside 2000::/3)
+  ---
+  duration_ms: 0.241429
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: IPv6 documentation
-ok 111 - refused before any lookup or request: IPv6 documentation
+ok 131 - refused before any lookup or request: IPv6 documentation
   ---
-  duration_ms: 0.240085
+  duration_ms: 0.268391
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: localhost
-ok 112 - refused before any lookup or request: localhost
+ok 132 - refused before any lookup or request: localhost
   ---
-  duration_ms: 2.215999
+  duration_ms: 0.338106
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: LOCALHOST with a trailing dot
-ok 113 - refused before any lookup or request: LOCALHOST with a trailing dot
+ok 133 - refused before any lookup or request: LOCALHOST with a trailing dot
   ---
-  duration_ms: 0.500151
+  duration_ms: 0.247579
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: *.localhost
-ok 114 - refused before any lookup or request: *.localhost
+ok 134 - refused before any lookup or request: *.localhost
   ---
-  duration_ms: 0.265266
+  duration_ms: 0.180714
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: localhost.localdomain
-ok 115 - refused before any lookup or request: localhost.localdomain
+ok 135 - refused before any lookup or request: localhost.localdomain
   ---
-  duration_ms: 0.227875
+  duration_ms: 0.267601
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: mDNS .local
-ok 116 - refused before any lookup or request: mDNS .local
+ok 136 - refused before any lookup or request: mDNS .local
   ---
-  duration_ms: 0.242204
+  duration_ms: 0.229308
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: metadata .internal name
-ok 117 - refused before any lookup or request: metadata .internal name
+ok 137 - refused before any lookup or request: metadata .internal name
   ---
-  duration_ms: 0.236986
+  duration_ms: 0.39898
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: single-label intranet name
-ok 118 - refused before any lookup or request: single-label intranet name
+ok 138 - refused before any lookup or request: single-label intranet name
   ---
-  duration_ms: 0.226965
+  duration_ms: 0.330536
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: user and password in the link
-ok 119 - refused before any lookup or request: user and password in the link
+ok 139 - refused before any lookup or request: user and password in the link
   ---
-  duration_ms: 0.311187
+  duration_ms: 0.478427
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: ftp scheme
-ok 120 - refused before any lookup or request: ftp scheme
+ok 140 - refused before any lookup or request: ftp scheme
   ---
-  duration_ms: 0.227676
+  duration_ms: 0.244339
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: file scheme
-ok 121 - refused before any lookup or request: file scheme
+ok 141 - refused before any lookup or request: file scheme
   ---
-  duration_ms: 0.205165
+  duration_ms: 0.268751
   type: 'test'
   ...
 # Subtest: refused before any lookup or request: javascript scheme
-ok 122 - refused before any lookup or request: javascript scheme
+ok 142 - refused before any lookup or request: javascript scheme
   ---
-  duration_ms: 0.193724
+  duration_ms: 0.199535
   type: 'test'
   ...
 # Subtest: refused after the lookup, never requested: name resolving to a private IPv4
-ok 123 - refused after the lookup, never requested: name resolving to a private IPv4
+ok 143 - refused after the lookup, never requested: name resolving to a private IPv4
   ---
-  duration_ms: 0.945172
+  duration_ms: 0.791251
   type: 'test'
   ...
 # Subtest: refused after the lookup, never requested: name resolving to IPv6 loopback
-ok 124 - refused after the lookup, never requested: name resolving to IPv6 loopback
+ok 144 - refused after the lookup, never requested: name resolving to IPv6 loopback
   ---
-  duration_ms: 0.335427
+  duration_ms: 0.822394
   type: 'test'
   ...
 # Subtest: refused after the lookup, never requested: name resolving to an IPv4-mapped loopback
-ok 125 - refused after the lookup, never requested: name resolving to an IPv4-mapped loopback
+ok 145 - refused after the lookup, never requested: name resolving to an IPv4-mapped loopback
   ---
-  duration_ms: 0.332388
+  duration_ms: 0.414053
   type: 'test'
   ...
 # Subtest: refused after the lookup, never requested: name with one public and one metadata address
-ok 126 - refused after the lookup, never requested: name with one public and one metadata address
+ok 146 - refused after the lookup, never requested: name with one public and one metadata address
   ---
-  duration_ms: 0.343197
+  duration_ms: 0.514041
   type: 'test'
   ...
 # Subtest: refused after the lookup, never requested: name resolving to a link-local address with a zone id
-ok 127 - refused after the lookup, never requested: name resolving to a link-local address with a zone id
+ok 147 - refused after the lookup, never requested: name resolving to a link-local address with a zone id
   ---
-  duration_ms: 0.561782
+  duration_ms: 0.267711
+  type: 'test'
+  ...
+# Subtest: refused after the lookup, never requested: name resolving to a local-use NAT64 address
+ok 148 - refused after the lookup, never requested: name resolving to a local-use NAT64 address
+  ---
+  duration_ms: 0.587496
   type: 'test'
   ...
 # Subtest: every redirect hop is checked: redirect to the metadata address
-ok 128 - every redirect hop is checked: redirect to the metadata address
+ok 149 - every redirect hop is checked: redirect to the metadata address
   ---
-  duration_ms: 0.822919
+  duration_ms: 0.886179
   type: 'test'
   ...
 # Subtest: every redirect hop is checked: redirect to localhost
-ok 129 - every redirect hop is checked: redirect to localhost
+ok 150 - every redirect hop is checked: redirect to localhost
   ---
-  duration_ms: 0.521341
+  duration_ms: 0.796051
   type: 'test'
   ...
 # Subtest: every redirect hop is checked: redirect to a name that resolves privately
-ok 130 - every redirect hop is checked: redirect to a name that resolves privately
+ok 151 - every redirect hop is checked: redirect to a name that resolves privately
   ---
-  duration_ms: 0.368889
+  duration_ms: 0.345977
   type: 'test'
   ...
 # Subtest: every redirect hop is checked: redirect to a decimal loopback
-ok 131 - every redirect hop is checked: redirect to a decimal loopback
+ok 152 - every redirect hop is checked: redirect to a decimal loopback
   ---
-  duration_ms: 0.381848
+  duration_ms: 0.362488
   type: 'test'
   ...
 # Subtest: every redirect hop is checked: redirect to an IPv4-mapped IPv6 private
-ok 132 - every redirect hop is checked: redirect to an IPv4-mapped IPv6 private
+ok 153 - every redirect hop is checked: redirect to an IPv4-mapped IPv6 private
   ---
-  duration_ms: 2.475856
+  duration_ms: 0.439515
   type: 'test'
   ...
 # Subtest: every redirect hop is checked: redirect to a file link
-ok 133 - every redirect hop is checked: redirect to a file link
+ok 154 - every redirect hop is checked: redirect to a file link
   ---
-  duration_ms: 0.493772
+  duration_ms: 5.825624
   type: 'test'
   ...
 # Subtest: a relative redirect to a public page is followed and checked like the first hop
-ok 134 - a relative redirect to a public page is followed and checked like the first hop
+ok 155 - a relative redirect to a public page is followed and checked like the first hop
   ---
-  duration_ms: 1.071034
+  duration_ms: 1.407789
   type: 'test'
   ...
 # Subtest: hop limit: a redirect loop stops after maxRedirects hops
-ok 135 - hop limit: a redirect loop stops after maxRedirects hops
+ok 156 - hop limit: a redirect loop stops after maxRedirects hops
   ---
-  duration_ms: 0.766257
+  duration_ms: 2.473652
   type: 'test'
   ...
 # Subtest: the request connects to the address the guard checked (pinned), not to a new lookup
-ok 136 - the request connects to the address the guard checked (pinned), not to a new lookup
+ok 157 - the request connects to the address the guard checked (pinned), not to a new lookup
   ---
-  duration_ms: 0.495541
+  duration_ms: 2.486854
   type: 'test'
   ...
 # Subtest: a refused address is never handed to the request, whatever the message holds
-ok 137 - a refused address is never handed to the request, whatever the message holds
+ok 158 - a refused address is never handed to the request, whatever the message holds
   ---
-  duration_ms: 14.633768
+  duration_ms: 34.482653
   type: 'test'
   ...
 # Subtest: a name that does not resolve is a dead link, not a refusal
-ok 138 - a name that does not resolve is a dead link, not a refusal
+ok 159 - a name that does not resolve is a dead link, not a refusal
   ---
-  duration_ms: 0.660734
+  duration_ms: 0.648211
   type: 'test'
   ...
 # Subtest: guardTarget accepts a public literal and a public name
-ok 139 - guardTarget accepts a public literal and a public name
+ok 160 - guardTarget accepts a public literal and a public name
   ---
-  duration_ms: 0.509531
+  duration_ms: 0.678633
   type: 'test'
   ...
 # Subtest: address parsers: strict IPv4, every IPv6 spelling
-ok 140 - address parsers: strict IPv4, every IPv6 spelling
+ok 161 - address parsers: strict IPv4, every IPv6 spelling
   ---
-  duration_ms: 1.925693
+  duration_ms: 0.318595
   type: 'test'
   ...
 # Subtest: range edges: neighbours of the blocked ranges stay public
-ok 141 - range edges: neighbours of the blocked ranges stay public
+ok 162 - range edges: neighbours of the blocked ranges stay public
   ---
-  duration_ms: 0.375499
+  duration_ms: 0.382519
   type: 'test'
   ...
 # Subtest: the note says why a link was refused
-ok 142 - the note says why a link was refused
+ok 163 - the note says why a link was refused
   ---
-  duration_ms: 0.419059
+  duration_ms: 0.684433
   type: 'test'
   ...
 # Subtest: a numeric host that the URL parser did not normalize is refused, not guessed
-ok 143 - a numeric host that the URL parser did not normalize is refused, not guessed
+ok 164 - a numeric host that the URL parser did not normalize is refused, not guessed
   ---
-  duration_ms: 0.200234
+  duration_ms: 0.334706
+  type: 'test'
+  ...
+# Subtest: blockedHostSuffixes from config: checkUrl refuses the name before any lookup or request
+ok 165 - blockedHostSuffixes from config: checkUrl refuses the name before any lookup or request
+  ---
+  duration_ms: 0.374819
+  type: 'test'
+  ...
+# Subtest: timeout: a lookup that answers after the per-link timer fired starts no request
+ok 166 - timeout: a lookup that answers after the per-link timer fired starts no request
+  ---
+  duration_ms: 186.932379
+  type: 'test'
+  ...
+# Subtest: timeout: a redirect that arrives after the per-link timer fired is not looked up or requested
+ok 167 - timeout: a redirect that arrives after the per-link timer fired is not looked up or requested
+  ---
+  duration_ms: 1.035291
   type: 'test'
   ...
 # Subtest: extra blocked suffixes come from config
-ok 144 - extra blocked suffixes come from config
+ok 168 - extra blocked suffixes come from config
   ---
-  duration_ms: 0.192164
+  duration_ms: 0.230128
   type: 'test'
   ...
 # Subtest: pipeline: leak-gate cancels first, so the leaked text is neither counted nor link-checked
-ok 145 - pipeline: leak-gate cancels first, so the leaked text is neither counted nor link-checked
+ok 169 - pipeline: leak-gate cancels first, so the leaked text is neither counted nor link-checked
   ---
-  duration_ms: 92.36704
+  duration_ms: 125.564263
   type: 'test'
   ...
 # Subtest: pipeline: a normal reply is measured on the agent's own text, then link-gate appends its note
-ok 146 - pipeline: a normal reply is measured on the agent's own text, then link-gate appends its note
+ok 170 - pipeline: a normal reply is measured on the agent's own text, then link-gate appends its note
   ---
-  duration_ms: 15.776934
+  duration_ms: 20.278679
+  type: 'test'
+  ...
+# Subtest: pipeline: with normalizeDashes and a dead link, link-gate's note re-sends the original text, so the dash rewrite is lost
+ok 171 - pipeline: with normalizeDashes and a dead link, link-gate's note re-sends the original text, so the dash rewrite is lost
+  ---
+  duration_ms: 4.159063
+  type: 'test'
+  ...
+# Subtest: pipeline: with normalizeDashes and no link note, the dash rewrite is what goes out
+ok 172 - pipeline: with normalizeDashes and no link note, the dash rewrite is what goes out
+  ---
+  duration_ms: 2.882014
+  type: 'test'
+  ...
+# Subtest: pipeline: another plugin's redaction at priority 90 is lost when link-gate appends its note at 50
+ok 173 - pipeline: another plugin's redaction at priority 90 is lost when link-gate appends its note at 50
+  ---
+  duration_ms: 7.097093
   type: 'test'
   ...
 # Subtest: length-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
-ok 147 - length-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
+ok 174 - length-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
   ---
-  duration_ms: 1.30233
+  duration_ms: 3.705228
   type: 'test'
   ...
 # Subtest: length-gate: every config key is in the schema and in the README config table
-ok 148 - length-gate: every config key is in the schema and in the README config table
+ok 175 - length-gate: every config key is in the schema and in the README config table
   ---
-  duration_ms: 2.585078
+  duration_ms: 3.842849
   type: 'test'
   ...
 # Subtest: link-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
-ok 149 - link-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
+ok 176 - link-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
   ---
-  duration_ms: 8.03747
+  duration_ms: 13.436675
   type: 'test'
   ...
 # Subtest: link-gate: every config key is in the schema and in the README config table
-ok 150 - link-gate: every config key is in the schema and in the README config table
+ok 177 - link-gate: every config key is in the schema and in the README config table
   ---
-  duration_ms: 2.187988
+  duration_ms: 1.715034
   type: 'test'
   ...
 # Subtest: leak-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
-ok 151 - leak-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
+ok 178 - leak-gate: default export is the plugin entry, ids match openclaw.plugin.json and package.json
   ---
-  duration_ms: 0.768248
+  duration_ms: 1.159701
   type: 'test'
   ...
 # Subtest: leak-gate: every config key is in the schema and in the README config table
-ok 152 - leak-gate: every config key is in the schema and in the README config table
+ok 179 - leak-gate: every config key is in the schema and in the README config table
   ---
-  duration_ms: 1.34896
+  duration_ms: 1.131009
   type: 'test'
   ...
-1..152
-# tests 152
+1..179
+# tests 179
 # suites 0
-# pass 152
+# pass 179
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 628.104691
+# duration_ms 733.404392
 node --test exit 0
