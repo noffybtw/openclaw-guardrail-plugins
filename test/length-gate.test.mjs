@@ -23,6 +23,11 @@ test("the allow marker raises the cap to breakdownLimit, and 41 lines are over i
   assert.equal(classify(lines(10, "Breakdown: x"), resolveConfig({ allowMarkers: ["Deep dive:"] })).over, true);
 });
 
+test("the allow marker counts only at the start of the reply", () => {
+  const text = ["Here is the list", "Breakdown: below", "In detail: more", lines(38)].join("\n");
+  assert.deepEqual(classify(text, cfg), { lines: 41, allowed: 5, over: true, kind: "normal" });
+});
+
 const CASES = [
   ["one word", "ok", false],
   ["blank lines do not count", "Done.\n\nfile tmp/a.txt, 13 bytes\n\nchecked with ls -la", false],

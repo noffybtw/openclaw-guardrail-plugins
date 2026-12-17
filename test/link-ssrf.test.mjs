@@ -205,6 +205,20 @@ test("range edges: neighbours of the blocked ranges stay public", () => {
   assert.equal(addressVerdict("not-an-ip").blocked, true);
 });
 
+test("the note says why a link was refused", async () => {
+  const rec = recorder();
+  assert.equal((await check("http://localhost/", rec)).reason, "not checked: local host name");
+  assert.equal((await check("http://ip6-loopback/", rec)).reason, "not checked: local host name");
+  assert.equal((await check("http://router/", rec)).reason, "not checked: single-label host name");
+  assert.equal((await check(`http://${v4(10, 0, 0, 1)}/`, rec)).reason, "not checked: private address");
+});
+
+test("a numeric host that the URL parser did not normalize is refused, not guessed", () => {
+  for (const h of ["0x7f.1", "1.2.3", "0177.1"]) {
+    assert.deepEqual([hostVerdict(h).blocked, hostVerdict(h).reason], [true, "numeric host in an unusual form"], h);
+  }
+});
+
 test("extra blocked suffixes come from config", () => {
   assert.equal(hostVerdict("wiki.corp.example.org", ["corp.example.org"]).blocked, true);
   assert.equal(hostVerdict("wiki.example.org", ["corp.example.org"]).blocked, false);

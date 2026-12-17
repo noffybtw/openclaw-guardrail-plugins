@@ -145,6 +145,13 @@ test("cancelled texts go to heldDir when it is set, and the log never holds the 
   assert.match(p.logs[0].msg, /silent-mix cancelled \(send\) agent=main held=yes/);
 });
 
+test("without heldDir nothing is written: no held copy, no write warning", async () => {
+  const p = await registerPackage("leak-gate");
+  const fx = withField(fixture("message_sending"), "content", "Private status line.\nNO_REPLY");
+  assert.equal((await p.fire("message_sending", fx.event, fx.ctx)).cancel, true);
+  assert.deepEqual(p.logs, [{ level: "info", msg: "leak-gate: silent-mix cancelled (send) agent=main" }]);
+});
+
 test("plain replies pass both send hooks untouched", async () => {
   const p = await registerPackage("leak-gate");
   const fx = fixture("message_sending");
