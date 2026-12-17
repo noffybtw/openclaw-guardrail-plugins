@@ -46,7 +46,7 @@ code (line counts, regular expressions, address rules, HTTP status). Hook fields
 ## How quality is checked
 - Tests: `npm test` (= bare `node --test`) runs every file under `test/` against the real functions and hooks;
   the hooks get a fake `api` (`test/fake-api.mjs`) that records `api.on` registrations and replays
-  hand-written event shapes from `test/fixtures/`. The test count is in [docs/RESULTS.md](docs/RESULTS.md).
+  hand-written event shapes from `test/fixtures/`; 152 tests passed [R1] on a fresh clone.
 - Bad samples, each a test on the real code:
   a reply that mixes a `NO_REPLY` line with real text is cancelled, not sent (`test/leak-gate.test.mjs`);
   a link to a loopback, private, link-local, CGNAT, multicast or metadata address, in any spelling (decimal,
