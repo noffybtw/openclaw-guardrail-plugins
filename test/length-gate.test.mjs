@@ -70,6 +70,17 @@ test("owner id typo guard: one or two digits off is a typo; off by default", () 
   assert.equal(ownerIdTypo("4815163", ""), false);
 });
 
+test("owner id typo guard: two digits off is still a typo, three digits off is another id", async () => {
+  const owner = "4815162";
+  assert.equal(ownerIdTypo("4815199", owner), true);
+  assert.equal(ownerIdTypo("4815999", owner), false);
+  assert.equal(ownerIdTypo("telegram:4819992", owner), false);
+  const p = await registerPackage("length-gate", { ownerId: owner });
+  const fx = fixture("message_sending");
+  assert.equal((await p.fire("message_sending", { ...fx.event, to: "telegram:4815199" }, fx.ctx)).cancel, true);
+  assert.equal(await p.fire("message_sending", { ...fx.event, to: "telegram:4815999" }, fx.ctx), undefined);
+});
+
 test("dash replacement and ISO week labels", () => {
   assert.deepEqual(replaceDashes("a — b – c"), { text: "a - b - c", n: 2 });
   assert.equal(isoWeek(Date.UTC(2026, 11, 17)), "2026-W51");

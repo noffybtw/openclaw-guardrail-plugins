@@ -9,12 +9,12 @@ const PACKAGES = ["length-gate", "link-gate", "leak-gate"];
 const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
 const PUBLIC_V6 = "2606:4700:4700::1111";
 
-async function allThree(config = {}) {
+async function allThree(config = {}, status = 404) {
   const fake = createFakeApi(config);
   const net = {
     requested: [],
     resolve: async () => [{ address: PUBLIC_V6, family: 6 }],
-    request: async (req) => (net.requested.push(req.url), { status: 404, body: "" }),
+    request: async (req) => (net.requested.push(req.url), { status, body: "" }),
   };
   let lengthState;
   for (const name of PACKAGES) {
@@ -42,6 +42,32 @@ test("pipeline: a normal reply is measured on the agent's own text, then link-ga
   assert.match(r.content, /^Order page: https:\/\/shop\.example\.org\/item\/7\n\nLink check: some links did not check out\n- .* - HTTP 404$/);
   const [week] = Object.values(state().weeks);
   assert.deepEqual(week.main, { replies: 1, over: 0, maxLines: 1 });
+});
+
+// fake.send() runs message_sending as OpenClaw 2026.7.35 does: every handler gets the original
+// text and the last returned content wins, so a rewrite never reaches a lower-priority handler.
+test("pipeline: with normalizeDashes and a dead link, link-gate's note re-sends the original text, so the dash rewrite is lost", async () => {
+  const { fake } = await allThree({ normalizeDashes: true });
+  const fx = withField(fixture("message_sending"), "content", "Order page — https://shop.example.org/item/7");
+  const r = await fake.send("message_sending", fx.event, fx.ctx);
+  assert.equal(r.content, "Order page — https://shop.example.org/item/7\n\nLink check: some links did not check out\n- [shop.example.org](https://shop.example.org/item/7) - HTTP 404");
+});
+
+test("pipeline: with normalizeDashes and no link note, the dash rewrite is what goes out", async () => {
+  const { fake } = await allThree({ normalizeDashes: true }, 200);
+  const fx = withField(fixture("message_sending"), "content", "Order page — https://shop.example.org/item/7");
+  assert.equal((await fake.send("message_sending", fx.event, fx.ctx)).content, "Order page - https://shop.example.org/item/7");
+});
+
+test("pipeline: another plugin's redaction at priority 90 is lost when link-gate appends its note at 50", async () => {
+  const redact = (e) => ({ content: e.content.replace("build box ci-7", "[redacted]") });
+  const fx = withField(fixture("message_sending"), "content", "Logs of build box ci-7: https://shop.example.org/item/7");
+  const dead = await allThree({}, 404);
+  dead.fake.api.on("message_sending", redact, { priority: 90 });
+  assert.match((await dead.fake.send("message_sending", fx.event, fx.ctx)).content, /^Logs of build box ci-7: .*\n\nLink check: /);
+  const alive = await allThree({}, 200);
+  alive.fake.api.on("message_sending", redact, { priority: 90 });
+  assert.equal((await alive.fake.send("message_sending", fx.event, fx.ctx)).content, "Logs of [redacted]: https://shop.example.org/item/7");
 });
 
 for (const name of PACKAGES) {

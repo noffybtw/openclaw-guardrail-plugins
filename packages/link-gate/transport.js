@@ -1,7 +1,8 @@
 // Default network side of link-gate: DNS lookup and one HTTP GET per hop.
-// The request connects to the address the guard already checked (pinned lookup), so a second DNS
-// answer cannot swap in a private address between the check and the connection. Redirects are
-// never followed here; gate.js checks every hop itself. The body is read up to a byte cap.
+// Every request opens its own connection (`agent: false`, no pooled keep-alive socket can be reused)
+// and that connection goes to the address the guard already checked (pinned lookup), so neither a
+// second DNS answer nor an idle socket opened earlier to another address of the same name is used.
+// Redirects are never followed here; gate.js checks every hop itself. The body is read up to a byte cap.
 import http from "node:http";
 import https from "node:https";
 import { promises as dns } from "node:dns";
@@ -55,6 +56,10 @@ export function makeRequest(modules = {}) {
         reject(new Error(`protocol ${u.protocol} not allowed`));
         return;
       }
+      if (signal && signal.aborted) {
+        reject(Object.assign(new Error("aborted before the request"), { name: "AbortError", code: "ABORT_ERR" }));
+        return;
+      }
       let settled = false;
       const done = (fn, v) => {
         if (!settled) {
@@ -62,7 +67,7 @@ export function makeRequest(modules = {}) {
           fn(v);
         }
       };
-      const req = mod.request(u, { method: "GET", headers, lookup: pinnedLookup(address, family), signal }, (res) => {
+      const req = mod.request(u, { method: "GET", headers, agent: false, lookup: pinnedLookup(address, family), signal }, (res) => {
         const status = Number(res.statusCode) || 0;
         const location = typeof res.headers?.location === "string" ? res.headers.location : undefined;
         if (REDIRECT.has(status)) {

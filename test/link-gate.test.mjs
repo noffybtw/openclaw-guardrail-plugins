@@ -2,11 +2,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
+import http from "node:http";
 import { createLinkChecker, extractLinks, findUnprovenClaims, gateMessage, labelMismatch, resolveConfig, trimUrl } from "../packages/link-gate/gate.js";
 import { makeRequest, pinnedLookup } from "../packages/link-gate/transport.js";
 import { fixture, registerPackage, sessionKey, withField } from "./fake-api.mjs";
 
 const PUBLIC_V6 = "2606:4700:4700::1111";
+const v4 = (...o) => o.join(".");
 const cfg = resolveConfig({});
 function fakeNet(pages = {}) {
   const requested = [];
@@ -189,6 +191,72 @@ test("default transport: reads at most maxBytes, then stops the stream", async (
   assert.equal(calls[0].req.destroyed, true);
 });
 
+test("default transport: many chunks smaller than maxBytes are capped on their sum, then the stream stops", async () => {
+  const small = Array.from({ length: 2000 }, () => "a".repeat(500));
+  const { mod, calls } = fakeHttp(small);
+  const r = await makeRequest({ http: mod })({ url: "http://many.example.org/", address: PUBLIC_V6, family: 6, headers: {}, maxBytes: 1024 });
+  assert.equal(r.body.length, 1024);
+  assert.equal(r.truncated, true);
+  assert.equal(calls[0].res.destroyed, true);
+  assert.equal(calls[0].req.destroyed, true);
+});
+
+function listen(host, port, name) {
+  return new Promise((done, fail) => {
+    const state = { connections: 0 };
+    const srv = http.createServer((req, res) => res.end(`answer from ${name}`));
+    srv.on("connection", () => state.connections++);
+    srv.once("error", fail);
+    srv.listen(port, host, () => done({ srv, state, port: srv.address().port }));
+  });
+}
+
+// The only test that opens sockets: two loopback listeners it starts itself. The URL host is
+// localhost and the lookup is pinned, so no DNS query is made. A second loopback address
+// (127/8 beyond the first) answers out of the box on Linux only, hence the skip elsewhere.
+test(
+  "default transport: two requests to one host name with different pins reach two addresses, no pooled socket is reused",
+  { skip: process.platform !== "linux" && "needs a second loopback address (Linux)" },
+  async () => {
+    const pinA = v4(127, 0, 0, 2);
+    const pinB = v4(127, 0, 0, 1);
+    let a;
+    let b;
+    // B takes A's port number on the other address; retried if that port is taken there
+    for (let i = 0; i < 5 && !b; i++) {
+      a = await listen(pinA, 0, "A");
+      b = await listen(pinB, a.port, "B").catch(() => {
+        a.srv.close();
+        return null;
+      });
+    }
+    try {
+      const request = makeRequest();
+      const url = `http://localhost:${a.port}/x`;
+      const r1 = await request({ url, address: pinA, family: 4, headers: {}, maxBytes: 1000 });
+      const r2 = await request({ url, address: pinB, family: 4, headers: {}, maxBytes: 1000 });
+      assert.deepEqual([r1.body, r2.body], ["answer from A", "answer from B"]);
+      assert.deepEqual([a.state.connections, b.state.connections], [1, 1]);
+      assert.deepEqual(Object.keys(http.globalAgent.freeSockets), []);
+    } finally {
+      for (const s of [a, b]) {
+        s.srv.closeAllConnections();
+        s.srv.close();
+      }
+      http.globalAgent.destroy();
+    }
+  },
+);
+
+test("default transport: a request with an already aborted signal is rejected before it connects", async () => {
+  let called = 0;
+  const ctrl = new AbortController();
+  ctrl.abort();
+  const mod = { request: () => (called++, new EventEmitter()) };
+  await assert.rejects(makeRequest({ http: mod })({ url: "http://a.example.org/", address: PUBLIC_V6, family: 6, headers: {}, maxBytes: 10, signal: ctrl.signal }), { name: "AbortError" });
+  assert.equal(called, 0);
+});
+
 test("default transport: connects to the pinned address and does not follow a redirect itself", async () => {
   const { mod, calls } = fakeHttp(["moved"], 302, { location: "http://localhost/" });
   const r = await makeRequest({ http: mod })({ url: "http://a.example.org/", address: PUBLIC_V6, family: 6, headers: {}, maxBytes: 1000 });
@@ -202,6 +270,18 @@ test("pinnedLookup answers both callback shapes with the checked address", () =>
   l("x", { all: true }, (e, list) => assert.deepEqual(list, [{ address: PUBLIC_V6, family: 6 }]));
   l("x", {}, (e, a, f) => assert.deepEqual([a, f], [PUBLIC_V6, 6]));
   l("x", (e, a, f) => assert.deepEqual([a, f], [PUBLIC_V6, 6]));
+});
+
+test("an empty dead marker from config is skipped with one warning; it does not mark every page dead", async () => {
+  const c = resolveConfig({ deadMarkers: [""] });
+  assert.deepEqual([c.deadMarkers, c.problems], [[], ["deadMarkers[0] is empty, skipped"]]);
+  const r = await gateMessage("Docs: https://docs.example.org/", c, createLinkChecker(fakeNet()));
+  assert.equal(r.changed, false);
+  const p = await registerPackage("link-gate", { deadMarkers: ["", "page not found"] }, fakeNet());
+  const fx = withField(fixture("message_sending"), "content", "Docs: https://docs.example.org/");
+  assert.equal(await p.fire("message_sending", fx.event, fx.ctx), undefined);
+  assert.equal(await p.fire("message_sending", fx.event, fx.ctx), undefined);
+  assert.deepEqual(p.logs.filter((l) => l.level === "warn").map((l) => l.msg), ["link-gate: config deadMarkers[0] is empty, skipped"]);
 });
 
 test("config: out-of-range numbers fall back to the defaults", () => {

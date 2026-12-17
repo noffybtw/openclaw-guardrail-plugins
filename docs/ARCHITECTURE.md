@@ -10,7 +10,7 @@ packages/
   link-gate/    index.js (hook)                    gate.js (extract, label check, claims, guarded check per hop)
                 address.js (IPv4/IPv6 parsing and range rules)  transport.js (DNS lookup, pinned HTTP GET, body cap)
 test/
-  fake-api.mjs  SDK stub (module resolve hook), recording api, send pipeline with the gateway's decision rules
+  fake-api.mjs  SDK stub (module resolve hook), recording api, send pipeline with the 2026.7.35 runner's merge rules
   fixtures/     hand-written event shapes + .meta.json
   *.test.mjs    one file per plugin, plugins.test.mjs for all three together and the manifests
 ```
@@ -23,10 +23,13 @@ loads, built with the real dependencies.
 
 1. `llm_output` (leak-gate): the raw final texts of the turn. Texts that mix a silent token with other text are
    kept per agent and session for `silentTtlMinutes`; a clean final of the same session drops them.
-2. `message_sending` / `reply_payload_sending`, highest priority first:
+2. `message_sending` / `reply_payload_sending`, highest priority first. On `message_sending` every plugin gets
+   the original text and the last returned `content` is sent (OpenClaw 2026.7.35, see docs/HOOKS.md), so a
+   link-gate note carries the original text, not length-gate's dash rewrite:
    - **leak-gate** (100): cancels harness artifacts, a silent token next to other text, the rest of a recorded
      text whose token the gateway stripped (same session), a raw sub-agent report, a configured internal path.
-     With `heldDir` the text is written there; logs never hold message text.
+     With `heldDir` the text and its media URLs are written there (a one-line artifact is dropped without a
+     copy); logs never hold message text.
    - **length-gate** (60): optional owner-id typo cancel; optional dash replacement; counts the final reply
      (cron sessions skipped). An over-long reply leaves a pending reminder.
    - **link-gate** (50, `message_sending` only): extracts links, checks each one (below), flags label/URL

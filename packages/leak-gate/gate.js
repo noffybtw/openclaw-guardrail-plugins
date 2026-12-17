@@ -1,9 +1,10 @@
-// leak-gate logic: texts that must not reach the chat at all. No OpenClaw imports.
+// leak-gate logic: texts that must not reach the chat at all. No OpenClaw imports, no I/O.
 //  - harness artifacts: a whole message that is only a silent token or a runtime notice
 //  - a silent token (NO_REPLY, ANNOUNCE_SKIP) on its own line next to real text
 //  - the rest of such a text after the gateway stripped the token (matched against llm_output)
 //  - a sub-agent's raw report: first line is a report path, or an internal announce header
 //  - a configured internal path prefix anywhere in the text
+import { isAbsolute, resolve as resolvePath } from "node:path";
 
 export const DEFAULTS = Object.freeze({
   channels: [],
@@ -11,7 +12,7 @@ export const DEFAULTS = Object.freeze({
   silentTokens: ["NO_REPLY", "ANNOUNCE_SKIP"],
   artifactPatterns: [
     "^\\s*(?:no response requested|no response needed|no reply needed|nothing to respond to)\\.?\\s*$",
-    "^\\s*(?:\\u21aa\\ufe0f?\\s*)?model fallback(?: cleared)?:",
+    "^\\s*(?:\\u21aa\\ufe0f?\\s*)?model fallback(?: cleared)?:[^\\n]*\\s*$",
   ],
   reportPathPattern: "^/(?:[^/\\s]+/)+[^/\\s]+\\.md$",
   announceHeaders: ["[Internal task completion event]", "A background task completed. Use this result to reply"],
@@ -34,7 +35,27 @@ export function resolveConfig(raw) {
   if (typeof c.heldDir === "string") out.heldDir = c.heldDir;
   const ttl = Number(c.silentTtlMinutes);
   if (c.silentTtlMinutes !== undefined && Number.isFinite(ttl) && ttl >= 1 && ttl <= 120) out.silentTtlMinutes = ttl;
+  // an empty pattern matches every message: skipped like one that does not compile, reported once by the hook
+  out.problems = [];
+  out.artifactPatterns = out.artifactPatterns.filter((src, i) => {
+    const why = !src ? "is empty" : safeRe(src, "i") ? "" : "does not compile";
+    if (why) out.problems.push(`artifactPatterns[${i}] ${why}, skipped`);
+    return !why;
+  });
   return out;
+}
+
+/**
+ * Why `heldDir` must not be used ("" = usable). Checked once by the hook, before any mkdir:
+ * a relative path depends on the gateway's working directory, and mkdir under /proc can hang.
+ * @param {string} dir
+ */
+export function heldDirProblem(dir) {
+  if (!dir) return "";
+  if (!isAbsolute(dir)) return "is not an absolute path";
+  const d = resolvePath(dir);
+  if (["/proc", "/sys", "/dev"].some((p) => d === p || d.startsWith(`${p}/`))) return "is under /proc, /sys or /dev";
+  return "";
 }
 
 const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -57,28 +78,38 @@ export function isArtifact(text, cfg = DEFAULTS) {
   });
 }
 
+/** The fence marker a line opens or closes with, "" for none; ```x``` on one line is no marker. */
+function fenceMarker(line) {
+  const f = line.match(/^\s*(```|~~~)(.*)$/);
+  return f && !f[2].includes(f[1]) ? f[1] : "";
+}
+
 /**
  * Lines with a `token` field: the silent token on that line, or null. Lines inside ``` or ~~~
  * blocks never count; an indented token line does (the gateway strips an indented token too).
+ * A fence that is never closed is no fence, so it cannot hide the token lines after it.
  * @param {string} text
  * @param {string[]} silentTokens
  */
 export function silentLines(text, silentTokens = DEFAULTS.silentTokens) {
   const tokens = silentTokens.map(escapeRe).join("|");
   const re = tokens ? new RegExp(`^\\s*(?:\\*\\*)?(${tokens})(?:\\*\\*)?[.!]?\\s*$`, "i") : null;
-  let fence = "";
-  return String(text || "")
+  const lines = String(text || "")
     .replace(/\r\n?/g, "\n")
-    .split("\n")
-    .map((line) => {
-      const f = line.match(/^\s*(```|~~~)/);
-      if (f && (!fence || f[1] === fence)) {
-        fence = fence ? "" : f[1];
-        return { line, token: null };
-      }
-      const m = fence || !re ? null : line.match(re);
-      return { line, token: m ? m[1].toUpperCase() : null };
-    });
+    .split("\n");
+  const fenced = lines.map(() => false);
+  for (let i = 0; i < lines.length; i++) {
+    const f = fenceMarker(lines[i]);
+    if (!f) continue;
+    const close = lines.findIndex((l, j) => j > i && fenceMarker(l) === f);
+    if (close < 0) continue;
+    for (let j = i; j <= close; j++) fenced[j] = true;
+    i = close;
+  }
+  return lines.map((line, i) => {
+    const m = fenced[i] || !re ? null : line.match(re);
+    return { line, token: m ? m[1].toUpperCase() : null };
+  });
 }
 
 /** A token line AND at least one other non-empty line -> the token, else null. */

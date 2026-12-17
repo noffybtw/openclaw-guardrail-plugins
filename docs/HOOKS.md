@@ -10,9 +10,10 @@ definitions and code, listed per row below. Nothing here was re-run on a live ga
 | Item | What the plugins rely on | Source in OpenClaw 2026.7.35 |
 |---|---|---|
 | Entry point | `export default definePluginEntry({ id, name, description, register })` from `openclaw/plugin-sdk/plugin-entry`; `register(api)` calls `api.on(name, handler, opts)` | `docs/plugins/hooks.md` (Quick start); `dist/plugin-entry-*.js` (`definePluginEntry` returns `{ id, name, description, configSchema, register }`) |
-| Order | handlers run in descending `priority`, same priority in registration order. leak-gate 100, length-gate 60, link-gate 50 | `docs/plugins/hooks.md` (Quick start) |
+| Order | handlers run in descending `priority`, same priority in registration order. leak-gate 100, length-gate 60, link-gate 50 | `docs/plugins/hooks.md` (Quick start); `dist/hook-runner-global-BXpscg9N.js:514-530` (`runModifyingHook`, sequential) |
+| Rewrites | `message_sending`: every handler gets the same original event and the last defined `content` wins, so a rewrite does NOT reach lower-priority handlers. The docs say the opposite ("Rewritten `content` continues to lower-priority hooks", `docs/plugins/hooks.md:536-537`); the 2026.7.35 runtime does not (`dist/hook-runner-global-BXpscg9N.js:522` passes `event` to each handler, `:816-825` merges `content` as `next ?? prev`). The plugins and `test/fake-api.mjs` follow the runtime. `reply_payload_sending`: each handler gets the latest payload (docs and `dist/hook-runner-global-BXpscg9N.js:776-800` agree) | as listed in the cell |
 | Hook timeout | `opts.timeoutMs`: the runner aborts that handler after the budget. link-gate sets its `totalBudgetMs` plus one second | `docs/plugins/hooks.md` (`api.on` options table) |
-| Config | `api.pluginConfig` = `plugins.entries.<id>.config`; each handler also gets `event.context.pluginConfig`, which the plugins prefer | `docs/plugins/sdk-overview.md` (api fields); `docs/plugins/hooks.md` ("Each hook receives `event.context.pluginConfig`"); `docs/gateway/configuration-reference.md` (`plugins.entries.<id>.config`) |
+| Config | `api.pluginConfig` = `plugins.entries.<id>.config`; a handler reads `event.context.pluginConfig` when present and prefers it, else `api.pluginConfig` (for `api.on` hooks 2026.7.35 pushes the handler as is, `dist/registry-Dn5Krghd.js:4253-4257`, so the fallback is what runs) | `docs/plugins/sdk-overview.md` (api fields); `docs/plugins/hooks.md` ("Each hook receives `event.context.pluginConfig`"); `docs/gateway/configuration-reference.md` (`plugins.entries.<id>.config`) |
 | Manifest | `openclaw.plugin.json` with `id`, `configSchema` (required), `activation.onStartup: true` | `docs/plugins/manifest.md` (top-level field reference, activation reference) |
 | Package | `package.json` `openclaw.extensions: ["./index.js"]`, `openclaw` as a peer dependency | `docs/plugins/building-plugins.md` (package.json example) |
 | Install | `openclaw plugins install ./packages/<id>`; a config change needs a gateway restart | `docs/plugins/manage-plugins.md`; `docs/gateway/configuration-reference.md` |
@@ -42,6 +43,8 @@ definitions and code, listed per row below. Nothing here was re-run on a live ga
   to reply" are the headers of OpenClaw's task completion events (strings in the shipped code); a text that
   starts with one of them is internal.
 - **`runId` on the send path.** Not populated for `message_sending` in 2026.7.35 (`PluginHookMessageContext`
-  comment); the plugins correlate by `sessionKey` only.
+  comment); `PluginHookReplyPayloadSendingEvent` has an optional `runId`. leak-gate keeps the `runId` of each
+  `llm_output` record and, when a payload carries a `runId`, skips records of another run; otherwise it
+  correlates by `sessionKey`.
 - **Both send hooks for one reply.** A final reply can pass `reply_payload_sending` and `message_sending`;
   length-gate counts the same text of the same session once within a short window.

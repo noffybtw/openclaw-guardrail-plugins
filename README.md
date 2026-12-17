@@ -60,13 +60,16 @@ code (line counts, regular expressions, address rules, HTTP status). Hook fields
 - No test waits on the wall clock: timeouts, caches and expiry use an injected clock or timer.
 - Eval: no eval: the plugins have no model output of their own to grade.
 - Cost and latency: no live run; nothing here calls an LLM or a paid API.
-- CI: GitHub Actions in the official Node 22 image, tests and the README numbers check, offline, no secrets.
+- CI: a GitHub Actions workflow in the official Node 22 image runs the tests and the README numbers check,
+  offline, no secrets (not run yet, see the limits below).
 
 ## Failure modes and limits
 - Unit-tested against hand-written event shapes taken from OpenClaw 2026.7.35 (its hook type definitions and
   docs), not re-run on a live gateway from this repo. A later OpenClaw release may rename or reshape a field.
-- The default network transport (`packages/link-gate/transport.js`) is tested with a fake `http` module only;
-  no test opens a real socket. DNS goes through the operating system resolver (`dns.lookup`).
+- The default network transport (`packages/link-gate/transport.js`) is tested with a fake `http` module, plus
+  one test that pins two requests to two loopback listeners it starts itself (Linux only, skipped elsewhere,
+  because a second loopback address needs no setup only there); no test reaches the network. DNS goes through
+  the operating system resolver (`dns.lookup`).
 - link-gate does not limit ports and ignores proxy environment variables. A page that needs JavaScript to show
   "not found" is judged by its HTTP status only. Dead-page markers and claim rules are English regular
   expressions; other languages need config.
@@ -75,11 +78,19 @@ code (line counts, regular expressions, address rules, HTTP status). Hook fields
 - leak-gate's match of a gateway-stripped text needs `hooks.allowConversationAccess` for `llm_output`; without
   it a reply whose only token was leading or trailing goes out (the token itself is gone). A cancelled text is
   not retried by the gateway. Records live in memory and are lost on restart.
+- Media goes with a cancelled message: when leak-gate cancels a `message_sending` text or a reply payload
+  (not just an artifact caption), its media is not sent either; with `heldDir` the held copy lists the media URLs.
+- A `message_sending` rewrite does not reach lower-priority handlers on 2026.7.35 (every handler gets the
+  original text, the last returned `content` wins), so when link-gate appends its note it re-sends the
+  original text, dropping length-gate's dash rewrite and any redaction by a plugin above it.
 - length-gate counts non-empty lines outside fenced code; it cannot tell a list the user asked for from a
   rambling reply. `ctx.agentId` is not part of the typed message context in 2026.7.35, so the agent id comes
   from the `agent:<id>:` prefix of the session key; a session key without it leaves the agent unknown, and
   length-gate then does not count that reply.
 - The CI image tag `node:22-bookworm` is not pinned by digest.
+- CI (.github/workflows/ci.yml) has not run on a GitHub runner yet: python3 inside the node:22-bookworm image, the checkout step inside the container and the badge are unverified until the first run.
+- Not exercised on a gateway from this repo: openclaw plugins install, the SDK import of a local plugin, the extra named export createPlugin, the priority order across the three plugins, and a reply made of two silent-token lines.
+- With agents set, leak-gate and link-gate skip a send whose session key has no agent:<id>: prefix (the send context carries no agent id in 2026.7.35), so such a message goes out unchecked.
 
 ## Run it
 Tests (Node 22, nothing to install):
@@ -261,7 +272,7 @@ Defaults:
 | `announceHeaders` | array of strings | First-line prefixes of internal task announcements |
 | `internalPathPrefixes` | array of strings | Path prefixes that must never appear in a chat message |
 | `silentTtlMinutes` | integer | How long a raw llm_output text is kept for matching |
-| `heldDir` | string | Directory where cancelled texts are written (empty = not written) |
+| `heldDir` | string | Absolute directory where cancelled texts and their media URLs are written (empty = not written; a relative path or one under /proc, /sys or /dev turns held copies off with one warning) |
 
 Defaults:
 
@@ -275,7 +286,7 @@ Defaults:
   ],
   "artifactPatterns": [
     "^\\s*(?:no response requested|no response needed|no reply needed|nothing to respond to)\\.?\\s*$",
-    "^\\s*(?:\\u21aa\\ufe0f?\\s*)?model fallback(?: cleared)?:"
+    "^\\s*(?:\\u21aa\\ufe0f?\\s*)?model fallback(?: cleared)?:[^\\n]*\\s*$"
   ],
   "reportPathPattern": "^/(?:[^/\\s]+/)+[^/\\s]+\\.md$",
   "announceHeaders": [

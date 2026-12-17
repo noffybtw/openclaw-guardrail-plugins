@@ -72,20 +72,33 @@ export function createFakeApi(pluginConfig = {}) {
   }
 
   /**
-   * The gateway's rules for the send hooks (docs/plugins/hooks.md, "Decision rules"): handlers run
-   * in descending priority, a rewrite goes on to the next handler, cancel is terminal.
+   * The send hooks as the OpenClaw 2026.7.35 runner runs them (dist/hook-runner-global-BXpscg9N.js:
+   * runModifyingHook 514-530, runMessageSending 816-825, runReplyPayloadSending 776-800), handlers
+   * in descending priority, `cancel: true` terminal:
+   *   message_sending: EVERY handler gets the same original event; the last defined `content` wins
+   *     (a rewrite does not reach lower-priority handlers; docs/plugins/hooks.md:536-537 says otherwise)
+   *   reply_payload_sending: each handler gets the latest payload
    * -> { cancelled, reason, content | payload }
    */
   async function send(name, event, ctx) {
-    let ev = { ...event };
-    for (const h of handlersOf(name)) {
-      const r = await h.handler(ev, ctx);
-      if (!r) continue;
-      if (r.cancel === true) return { cancelled: true, reason: r.cancelReason || r.reason || "", by: h };
-      if (name === "message_sending" && typeof r.content === "string") ev = { ...ev, content: r.content };
-      if (name === "reply_payload_sending" && r.payload) ev = { ...ev, payload: r.payload };
+    if (name === "message_sending") {
+      let content;
+      for (const h of handlersOf(name)) {
+        const r = await h.handler(event, ctx);
+        if (!r) continue;
+        if (r.cancel === true) return { cancelled: true, reason: r.cancelReason || "", by: h };
+        content = r.content ?? content;
+      }
+      return { cancelled: false, content: content ?? event.content };
     }
-    return { cancelled: false, content: ev.content, payload: ev.payload };
+    let payload = event.payload;
+    for (const h of handlersOf(name)) {
+      const r = await h.handler({ ...event, payload }, ctx);
+      if (!r) continue;
+      if (r.payload !== undefined) payload = r.payload;
+      if (r.cancel === true) return { cancelled: true, reason: r.reason || "", by: h };
+    }
+    return { cancelled: false, payload };
   }
 
   return { api, registrations, logs, fire, send, handlersOf };
@@ -118,18 +131,29 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     assert.throws(() => f.api.on("no_such_hook", () => undefined), /unknown hook/);
   });
 
-  test("fake send pipeline: priority order, rewrite carried on, cancel terminal", async () => {
+  test("fake send pipeline: priority order, every message_sending handler sees the original, last content wins, cancel terminal", async () => {
     const f = createFakeApi();
     const seen = [];
     f.api.on("message_sending", (e) => { seen.push(`low:${e.content}`); return undefined; }, { priority: 1 });
     f.api.on("message_sending", (e) => ({ content: `${e.content}!` }), { priority: 9 });
     const r = await f.send("message_sending", { to: "x", content: "hi" }, {});
-    assert.deepEqual(seen, ["low:hi!"]);
+    assert.deepEqual(seen, ["low:hi"]);
     assert.equal(r.content, "hi!");
+    f.api.on("message_sending", (e) => ({ content: `${e.content}?` }), { priority: 3 });
+    assert.equal((await f.send("message_sending", { to: "x", content: "hi" }, {})).content, "hi?");
     f.api.on("message_sending", () => ({ cancel: true, cancelReason: "stop" }), { priority: 5 });
+    seen.length = 0;
     const r2 = await f.send("message_sending", { to: "x", content: "hi" }, {});
     assert.equal(r2.cancelled, true);
-    assert.deepEqual(seen, ["low:hi!"]);
+    assert.deepEqual(seen, []);
+  });
+
+  test("fake send pipeline: reply_payload_sending hands each handler the latest payload", async () => {
+    const f = createFakeApi();
+    f.api.on("reply_payload_sending", (e) => ({ payload: { ...e.payload, text: `${e.payload.text}!` } }), { priority: 9 });
+    f.api.on("reply_payload_sending", (e) => ({ payload: { ...e.payload, text: `${e.payload.text}?` } }), { priority: 1 });
+    const r = await f.send("reply_payload_sending", { kind: "final", payload: { text: "hi" } }, {});
+    assert.deepEqual(r, { cancelled: false, payload: { text: "hi!?" } });
   });
 
   test("every fixture has a .meta.json that says the values are invented", () => {

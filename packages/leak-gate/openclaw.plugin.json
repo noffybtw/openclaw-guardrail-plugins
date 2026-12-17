@@ -38,7 +38,8 @@
       "artifactPatterns": {
         "type": "array",
         "items": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "description": "Regular expressions (case-insensitive) for whole-message runtime notices"
       },
@@ -71,7 +72,7 @@
       "heldDir": {
         "type": "string",
         "default": "",
-        "description": "Directory where cancelled texts are written (empty = not written)"
+        "description": "Absolute directory where cancelled texts and their media URLs are written (empty = not written; a relative path or one under /proc, /sys or /dev turns held copies off with one warning)"
       }
     }
   }

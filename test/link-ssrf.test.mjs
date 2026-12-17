@@ -61,6 +61,9 @@ const REFUSED_LITERALS = [
   ["IPv6 metadata (unique local)", "http://[fd00:ec2::254]/"],
   ["IPv6 multicast", "http://[ff02::1]/"],
   ["NAT64 private", "http://[64:ff9b::a00:1]/"],
+  ["local-use NAT64 carrying a private IPv4 (outside 2000::/3)", "http://[64:ff9b:1::a00:1]/"],
+  ["IPv4-translated loopback (outside 2000::/3)", `http://[::ffff:0:${v4(127, 0, 0, 1)}]/`],
+  ["IPv6 discard-only prefix (outside 2000::/3)", "http://[100::1]/"],
   ["IPv6 documentation", "http://[2001:db8::1]/"],
   ["localhost", "http://localhost/"],
   ["LOCALHOST with a trailing dot", "http://LOCALHOST./"],
@@ -93,6 +96,7 @@ const REFUSED_BY_DNS = [
   ["name resolving to an IPv4-mapped loopback", "mapped.example.org", [`::ffff:${v4(127, 0, 0, 1)}`]],
   ["name with one public and one metadata address", "dual.example.org", [PUBLIC_V6, v4(169, 254, 169, 254)]],
   ["name resolving to a link-local address with a zone id", "zone.example.org", ["fe80::1%eth0"]],
+  ["name resolving to a local-use NAT64 address", "nat64.example.org", ["64:ff9b:1::a00:1"]],
 ];
 for (const [name, host, addrs] of REFUSED_BY_DNS) {
   test(`refused after the lookup, never requested: ${name}`, async () => {
@@ -217,6 +221,56 @@ test("a numeric host that the URL parser did not normalize is refused, not guess
   for (const h of ["0x7f.1", "1.2.3", "0177.1"]) {
     assert.deepEqual([hostVerdict(h).blocked, hostVerdict(h).reason], [true, "numeric host in an unusual form"], h);
   }
+});
+
+test("blockedHostSuffixes from config: checkUrl refuses the name before any lookup or request", async () => {
+  const rec = recorder();
+  const r = await createLinkChecker(rec).checkUrl("https://wiki.corp.example/", resolveConfig({ blockedHostSuffixes: ["corp.example"] }));
+  assert.equal(r.kind, "refused");
+  assert.equal(r.reason, "not checked: local or internal host name");
+  assert.deepEqual(rec.resolved, []);
+  assert.deepEqual(rec.requested, []);
+});
+
+// The timer, the lookups and the requests are driven by hand, so the timer can fire between them.
+function byHand() {
+  const timers = { fire: [], setTimeout: (fn) => timers.fire.push(fn), clearTimeout: () => undefined };
+  const answers = [];
+  const replies = [];
+  const requested = [];
+  const checker = createLinkChecker({
+    resolve: () => new Promise((done) => answers.push(done)),
+    request: (req) => (requested.push(req.url), new Promise((done) => replies.push(done))),
+    timers,
+  });
+  return { checker, timers, answers, replies, requested };
+}
+const flush = () => new Promise((r) => setImmediate(r));
+
+test("timeout: a lookup that answers after the per-link timer fired starts no request", async () => {
+  const s = byHand();
+  const p = s.checker.checkUrl("https://slow-dns.example.org/", cfg, 1000);
+  await flush();
+  s.timers.fire[0]();
+  s.answers[0]([{ address: PUBLIC_V4, family: 4 }]);
+  assert.equal((await p).kind, "timeout");
+  await flush();
+  assert.deepEqual(s.requested, []);
+});
+
+test("timeout: a redirect that arrives after the per-link timer fired is not looked up or requested", async () => {
+  const start = "https://short.example.org/r/3";
+  const s = byHand();
+  const p = s.checker.checkUrl(start, cfg, 1000);
+  await flush();
+  s.answers[0]([{ address: PUBLIC_V4, family: 4 }]);
+  await flush();
+  assert.deepEqual(s.requested, [start]);
+  s.timers.fire[0]();
+  s.replies[0]({ status: 302, location: "https://next.example.org/", body: "" });
+  assert.equal((await p).kind, "timeout");
+  await flush();
+  assert.deepEqual([s.requested, s.answers.length], [[start], 1]);
 });
 
 test("extra blocked suffixes come from config", () => {

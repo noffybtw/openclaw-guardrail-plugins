@@ -80,6 +80,13 @@ export function resolveConfig(raw) {
   }
   for (const k of ["userAgent", "acceptLanguage"]) if (typeof c[k] === "string" && c[k]) out[k] = c[k];
   if (typeof c.summaryWhenOk === "boolean") out.summaryWhenOk = c.summaryWhenOk;
+  // an empty marker is in every page and would mark every link dead: skipped, reported once by the hook
+  out.problems = [];
+  out.deadMarkers = out.deadMarkers.filter((mk, i) => {
+    if (String(mk ?? "").trim()) return true;
+    out.problems.push(`deadMarkers[${i}] is empty, skipped`);
+    return false;
+  });
   return out;
 }
 
@@ -266,8 +273,11 @@ export function createLinkChecker(deps) {
 
   async function walk(url, cfg, signal) {
     const texts = cfg.texts;
+    const timedOut = () => ({ ok: false, kind: "timeout", status: 0, finalUrl: url, reason: texts.timeout });
     let current = url;
     for (let hop = 0; ; hop++) {
+      // after the per-link timer fired no new request starts (the lookup of a hop can outlast it)
+      if (signal.aborted) return timedOut();
       const g = await guardTarget(current, resolve, cfg.blockedHostSuffixes);
       if (!g.ok) {
         if (g.refused) {
@@ -276,6 +286,7 @@ export function createLinkChecker(deps) {
         }
         return { ok: false, kind: "error", status: 0, finalUrl: current, reason: fill(texts.error, { code: g.why }) };
       }
+      if (signal.aborted) return timedOut();
       let res;
       try {
         res = await request({

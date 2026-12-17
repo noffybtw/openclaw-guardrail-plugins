@@ -18,6 +18,9 @@ const MIX = [
   ["CRLF line ends", "result\r\nNO_REPLY\r\n", "NO_REPLY"],
   ["lower case", "result\nno_reply", "NO_REPLY"],
   ["after a closed code block", "Example:\n~~~\ncode\n~~~\nNO_REPLY", "NO_REPLY"],
+  ["after a fence that is never closed", "Example:\n```\ncode\nNO_REPLY\nreal text after", "NO_REPLY"],
+  ["after a one-line ```x``` fence", "```npm test```\nNO_REPLY\nreal text after", "NO_REPLY"],
+  ["one-line ```x``` fence before a real block", "```npm test```\nNO_REPLY\nreal text\n```\ncode\n```", "NO_REPLY"],
   ["token only", "NO_REPLY", null],
   ["token named in a sentence", "result: I do not use NO_REPLY here", null],
   ["token in backticks", "`NO_REPLY`\nin backticks", null],
@@ -139,8 +142,8 @@ test("cancelled texts go to heldDir when it is set, and the log never holds the 
   const fx = withField(fixture("message_sending"), "content", text);
   await p.fire("message_sending", fx.event, fx.ctx);
   const files = readdirSync(join(dir, "held"));
-  assert.deepEqual(files, ["main-2026-12-17T08-00-00-000Z-1.txt"]);
-  assert.equal(readFileSync(join(dir, "held", files[0]), "utf8"), text);
+  assert.deepEqual(files, ["main-2026-12-17T08-00-00-000Z-1.json"]);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "held", files[0]), "utf8")), { text, mediaUrls: [] });
   assert.ok(p.logs.every((l) => !l.msg.includes("Private status")));
   assert.match(p.logs[0].msg, /silent-mix cancelled \(send\) agent=main held=yes/);
 });
@@ -150,6 +153,109 @@ test("without heldDir nothing is written: no held copy, no write warning", async
   const fx = withField(fixture("message_sending"), "content", "Private status line.\nNO_REPLY");
   assert.equal((await p.fire("message_sending", fx.event, fx.ctx)).cancel, true);
   assert.deepEqual(p.logs, [{ level: "info", msg: "leak-gate: silent-mix cancelled (send) agent=main" }]);
+});
+
+// Both send hooks of one leak-gate with a fresh heldDir; -> what each hook did and the held copies.
+async function bothHooks(payload, config = {}) {
+  const dir = join(mkdtempSync(join(tmpdir(), "leak-held-")), "held");
+  const p = await registerPackage("leak-gate", { heldDir: dir, ...config });
+  const fx = withField(fixture("message_sending"), "content", payload.text);
+  const px = fixture("reply_payload_sending");
+  const send = await p.fire("message_sending", fx.event, fx.ctx);
+  const reply = await p.fire("reply_payload_sending", { ...px.event, payload }, px.ctx);
+  let held = [];
+  try {
+    held = readdirSync(dir).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+  } catch {
+    // no held copy, so no directory
+  }
+  return { send, reply, held, logs: p.logs };
+}
+const FALLBACK = "Model fallback: primary model unavailable";
+
+test("a runtime notice alone is cancelled; one line is dropped without a held copy", async () => {
+  const r = await bothHooks({ text: FALLBACK });
+  assert.equal(r.send.cancel, true);
+  assert.equal(r.reply.cancel, true);
+  assert.deepEqual(r.held, []);
+});
+
+test("a notice line followed by a real answer is not an artifact: the answer is sent", async () => {
+  const text = `${FALLBACK}\nHere is the answer you asked for.\nStep 1: open the file.\nStep 2: save it.`;
+  assert.equal(isArtifact(text, cfg), false);
+  const r = await bothHooks({ text });
+  assert.deepEqual([r.send, r.reply, r.held], [undefined, undefined, []]);
+});
+
+test("a notice line, a real caption and media: the caption is kept", async () => {
+  const payload = { text: "Model fallback: x\nChart for March, revenue up four percent.", mediaUrl: "https://files.example.org/chart.png" };
+  const r = await bothHooks(payload);
+  assert.equal(r.reply, undefined);
+});
+
+test("every cancelled text of more than one non-empty line is held, artifacts included", async () => {
+  const r = await bothHooks({ text: "NO_REPLY\n\nANNOUNCE_SKIP" });
+  assert.equal(r.send.cancel, true);
+  assert.equal(r.reply.cancel, true);
+  assert.deepEqual(r.held.map((h) => h.text), ["NO_REPLY\n\nANNOUNCE_SKIP", "NO_REPLY\n\nANNOUNCE_SKIP"]);
+  const custom = await bothHooks({ text: "Heads up: notice\nsecond line" }, { artifactPatterns: ["^heads up:"] });
+  assert.equal(custom.send.cancel, true);
+  assert.equal(custom.held.length, 2);
+});
+
+test("the held copy of a cancelled message keeps its media URLs (both send hooks)", async () => {
+  const text = "Chart for March.\nNO_REPLY";
+  const urls = ["https://files.example.org/chart.png", "https://files.example.org/table.csv"];
+  const r = await bothHooks({ text, mediaUrls: urls });
+  assert.equal(r.reply.cancel, true);
+  assert.deepEqual(r.held.find((h) => h.mediaUrls.length), { text, mediaUrls: urls });
+  const dir = join(mkdtempSync(join(tmpdir(), "leak-held-")), "held");
+  const p = await registerPackage("leak-gate", { heldDir: dir });
+  const fx = fixture("message_sending");
+  const s = await p.fire("message_sending", { ...fx.event, content: text, metadata: { mediaUrl: urls[0] } }, fx.ctx);
+  assert.equal(s.cancel, true);
+  const [file] = readdirSync(dir);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, file), "utf8")), { text, mediaUrls: [urls[0]] });
+});
+
+test("a record of one run does not cancel the same sentence streamed by the next run", async () => {
+  let t = 0;
+  const p = await registerPackage("leak-gate", {}, { now: () => t });
+  const lx = fixture("llm_output");
+  const long = "The quarterly numbers are in the shared folder and the summary is on page two.";
+  await p.fire("llm_output", { ...lx.event, assistantTexts: [`NO_REPLY\n${long}\nSecond private line of the note.`] }, lx.ctx);
+  const px = fixture("reply_payload_sending");
+  const same = await p.fire("reply_payload_sending", { ...px.event, runId: lx.event.runId, payload: { text: long } }, px.ctx);
+  assert.equal(same.cancel, true);
+  t += 5 * 60000;
+  const next = await p.fire("reply_payload_sending", { ...px.event, kind: "block", runId: "next-run", payload: { text: long } }, px.ctx);
+  assert.equal(next, undefined);
+  const noRun = await p.fire("reply_payload_sending", { ...px.event, runId: undefined, payload: { text: long } }, px.ctx);
+  assert.equal(noRun.cancel, true);
+});
+
+test("artifact patterns from config: an empty one or one that does not compile is skipped with one warning each", async () => {
+  const p = await registerPackage("leak-gate", { artifactPatterns: ["(", ""] });
+  const fx = fixture("message_sending");
+  assert.equal(await p.fire("message_sending", fx.event, fx.ctx), undefined);
+  assert.equal(await p.fire("message_sending", fx.event, fx.ctx), undefined);
+  assert.deepEqual(p.logs.filter((l) => l.level === "warn").map((l) => l.msg), [
+    "leak-gate: config artifactPatterns[0] does not compile, skipped",
+    "leak-gate: config artifactPatterns[1] is empty, skipped",
+  ]);
+});
+
+test("heldDir under /proc or relative: one warning at register time, held copies off, the hook still decides", async () => {
+  for (const dir of ["/proc/nope/held", "held"]) {
+    const p = await registerPackage("leak-gate", { heldDir: dir });
+    const warns = () => p.logs.filter((l) => l.level === "warn").length;
+    assert.equal(warns(), 1, dir);
+    assert.match(p.logs[0].msg, /^leak-gate: config heldDir (is under \/proc, \/sys or \/dev|is not an absolute path), held copies are off$/);
+    const fx = withField(fixture("message_sending"), "content", "Private status line.\nNO_REPLY");
+    assert.equal((await p.fire("message_sending", fx.event, fx.ctx)).cancel, true);
+    assert.equal(warns(), 1, dir);
+    assert.ok(p.logs.every((l) => !l.msg.includes("held=yes")), dir);
+  }
 });
 
 test("plain replies pass both send hooks untouched", async () => {

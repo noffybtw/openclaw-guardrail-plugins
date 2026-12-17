@@ -43,11 +43,20 @@ export function createPlugin(deps = {}) {
         timers: deps.timers,
       });
       const budget = resolveConfig(pluginConfig(api, null)).totalBudgetMs;
+      const warned = new Set();
+      const warnOnce = (problems) => {
+        for (const w of problems) {
+          if (warned.has(w)) continue;
+          warned.add(w);
+          api.logger?.warn?.(`link-gate: config ${w}`);
+        }
+      };
       api.on(
         "message_sending",
         async (event, ctx) => {
           try {
             const cfg = resolveConfig(pluginConfig(api, event));
+            warnOnce(cfg.problems);
             const agent = agentOf(ctx);
             if (!listed(cfg.channels, channelOf(ctx)) || !listed(cfg.agents, agent)) return;
             const text = typeof event?.content === "string" ? event.content : "";
